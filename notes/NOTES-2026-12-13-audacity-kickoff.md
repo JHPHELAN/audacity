@@ -156,3 +156,10 @@ AUDACITY over ssh. Incremental crash-guard note.
   ($22.94, 12-24 V in, stacks ABOVE the Pi 5, replaced Stormy's buck converter), Geekworm
   X1001 PCIe HAT ($13.90, BELOW the 52Pi), Ediloca EN600 PRO 256 GB ($54.99), M2.5 18 mm + 6 mm
   brass standoffs. Stormy's BOM lists no cooler.
+- SHOPPING-LIST.md updated: Ordered = Active Cooler (amazon B0CW164TCW, confirmed by user),
+  Geekworm X1001 (B0CPPGGDQT), Ediloca EN600 PRO 256 GB (B0C5D6C1YQ) -- same NVMe as Stormy;
+  52Pi on hold (buck line dropped; on Stormy the 52Pi replaced the buck).
+- User rebooted the Pi 5 at the console (16:26). After: kernel 6.8.0-1068-raspi, bootloader
+  2025-12-08 "up to date", BOOT_ORDER 0xf41 (SD first), throttled=0x0, 62.6 C idle (no cooler),
+  EXT5V 5.22 V, usb_max_current_enable=1 (CanaKit seen as 5 A), groups incl. dialout + video,
+  0 updates pending.
