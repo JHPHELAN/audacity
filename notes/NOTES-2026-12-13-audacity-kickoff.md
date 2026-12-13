@@ -122,3 +122,22 @@ AUDACITY over ssh. Incremental crash-guard note.
   Services.txt, dev.after, SystemConfig.txt, Pictures/, apt-manual.txt (148),
   ros-humble-packages.txt (308), pip3-list.txt (236). Pi 4 aliases: c = clear,
   scram = sudo shutdown -h now. The 128 GB Pi 4 card is kept untouched as the fallback.
+
+## Pi 5 first boot (~15:30)
+- Pi 4 shut down (scram), card out. Pi 5 8 GB on the CanaKit official 27 W USB-C supply,
+  micro-HDMI, keyboard, mouse. Imager wrote Ubuntu Desktop 24.04 to the SanDisk 256 GB.
+- First-boot setup: AUDACITY / ubuntu. User installed openssh-server at the console.
+  wlan0 192.168.68.69 (RESERVED in the Deco app), eth0 192.168.68.60 (bench cable; not listed
+  for reservation). The name AUDACITY / AUDACITY.local does NOT resolve from HankRearden.
+- HankRearden: removed the Pi 4's 3 "audacity" known_hosts lines (user, Notepad); ~/.ssh/config
+  Host AUDACITY -> HostName 192.168.68.69 (user; a 102 typo fixed). Pi 5 host key ED25519
+  SHA256:N0WQp38Ixz4IfNG0U2DBHF6SPy6UTyr8fYAtVVjCN18.
+- Key copy via `type ... | ssh` from the conda "(base) PS" PowerShell wrote a UTF-8 BOM
+  (EF BB BF, shows as M-oM-;M-? in cat -A) + CRLF into authorized_keys -> sshd ignored the key.
+  Fixed at the console: sed -i '1s/^\xEF\xBB\xBF//; s/\r$//' ~/.ssh/authorized_keys.
+  LESSON: check authorized_keys with cat -A after a Windows pipe.
+- AI lesson (user): always say WHICH machine and WHICH window/shell, and write the command for
+  that shell (PowerShell $env:USERPROFILE vs cmd %USERPROFILE%).
+- Pi 5 state: Ubuntu 24.04.5 LTS, kernel 6.8.0-1064-raspi, 7.7 GiB, card 238 GB 4% used,
+  372 updates pending, no ROS. sudo needs a password (no NOPASSWD yet); ubuntu not in video
+  (vcgencmd fails: /dev/vcio) or dialout (RoboClaw serial).
