@@ -6,7 +6,7 @@ Started 2026-12-13. Move items to "Have" when they arrive.
 
 | Item | Link | Why / notes |
 |---|---|---|
-| Raspberry Pi 5 Active Cooler (official) | https://www.raspberrypi.com/products/active-cooler/ | The Pi 5 hit its soft temperature limit (throttled=0xe0000, 73.6 C) on first boot with no cooler. Check it clears the X1001 HAT. |
+| Raspberry Pi 5 Active Cooler | https://www.amazon.com/dp/B0CW164TCW (as ordered) | The Pi 5 hit its soft temperature limit (throttled=0xe0000, 73.6 C) on first boot with no cooler. Check it clears the X1001 HAT. |
 | Geekworm X1001 PCIe-to-M.2 HAT | https://www.amazon.com/dp/B0CPPGGDQT | Same as Stormy ($13.90). Check the fit and the PCIe ribbon route on the OSR control board. |
 | Ediloca EN600 PRO 256 GB NVMe SSD | https://www.amazon.com/dp/B0C5D6C1YQ | Same as Stormy ($54.99). M.2 2280. Then copy the SD card to it and boot NVMe-first like Stormy (BOOT_ORDER=0xf416). |
 
