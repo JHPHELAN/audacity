@@ -177,3 +177,32 @@ AUDACITY over ssh. Incremental crash-guard note.
   demo_nodes_py listener -> WORKING.
 - Not yet: Nav2/robot_localization (Stage 5), CycloneDDS unicast config (when AUDACITY talks
   to LinuxBox), NoMachine, NVMe move (parts ordered).
+
+## CLOSE-OUT (Recap, Remember, Push) ~17:20
+### RECAP of the day
+1. New project AUDACITY: NASA/JPL OSR v3.1.0 -> autonomous RoboMagellan. Surveyed the Pi 4
+   (Humble), the OSR v3.1.0 parts, upstream osr-rover-code (now for the servo-steered OSR) and
+   the RoboMagellan rules. Roadmap of 5 stages agreed.
+2. Stage 1 DONE: the user's Humble port (uncommitted, only on the SD card) saved to
+   JHPHELAN/osr-rover-code branch audacity/humble-2024 (0e9b97e). AUDACITY got its own GitHub
+   key ("AUDACITY Pi4") and git identity, like Stormy.
+3. New public repo JHPHELAN/audacity (README with the official coffee, context.txt, notes,
+   copilot-instructions, SHOPPING-LIST.md), cloned on HankRearden and on the Pi 4 card.
+4. Pi 4 power: no fault (never an under-voltage; LED colours misread). Pi 4 shut down; its
+   card is the Humble fallback; dotfiles/package lists copied to claude-probe\audacity-pi4.
+5. Stage 2 software DONE: Pi 5 8 GB, Ubuntu 24.04.5 Desktop, full upgrade, bootloader
+   2025-12-08, kernel 1068, NOPASSWD sudo + dialout/video, ROS 2 Jazzy (stable channel),
+   talker/listener OK. wlan0 .69 reserved; ssh via IP.
+6. Ordered: Active Cooler, Geekworm X1001, Ediloca EN600 PRO 256 GB. 52Pi PD board on hold.
+7. Lessons: Windows-pipe BOM breaks authorized_keys (cat -A); say which machine/shell for
+   every command; never read /sys get_throttled; the Pi 5 needs a cooler.
+
+### NEXT SESSION
+- Stage 3 start on the Pi 5: GitHub key "AUDACITY Pi5" (user pastes it on GitHub) + git
+  identity; clone this repo to /home/ubuntu/audacity; create ~/osr_ws and clone
+  JHPHELAN/osr-rover-code branch audacity/humble-2024; colcon build on Jazzy and fix what
+  breaks (rover.py enable_odometry bug; speed scaling ~2x; drive_no_load_rpm).
+- Before driving: config.txt UART for the RoboClaws (Pi 5 UART naming differs from the Pi 4),
+  dialout already done; the Pi 5 must go onto the rover's power (OSR PCB 5 V or 52Pi).
+- When parts arrive: fit the Active Cooler; X1001 + EN600 PRO -> copy the SD card to NVMe,
+  BOOT_ORDER 0xf416.

@@ -29,7 +29,7 @@ a fork of the OSR software:
 
 1. Save the existing Pi 4 / Ubuntu 22.04 / ROS 2 Humble code (done 2026-12-13, branch
    `audacity/humble-2024`).
-2. Raspberry Pi 5 with Ubuntu 24.04 and ROS 2 Jazzy.
+2. Raspberry Pi 5 with Ubuntu 24.04 and ROS 2 Jazzy (done 2026-12-13, on SD card; NVMe next).
 3. Port the driving code to Jazzy; joystick driving again.
 4. Sensors: LD19 lidar, GPS, IMU, depth camera (OAK-D or Intel RealSense D455), sonar.
 5. Autonomy: GPS waypoint navigation with Nav2, then cone finding and touching.

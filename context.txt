@@ -1,7 +1,7 @@
 AUDACITY context.txt -- CANONICAL copy in the audacity repo (JHPHELAN/audacity), edited on
   HankRearden at C:\Users\jhphe\OneDrive\Documents\My Downloads\Robotics\AUDACITY\audacity-repo
   and checked out on the rover at /home/ubuntu/audacity (git pull FIRST there, then read).
-  Created 2026-12-13.
+  Created 2026-12-13. (That rover clone is on the Pi 4 card; the Pi 5 does not have one yet.)
 
 SCOPE of this file: ONLY stable facts -- hardware, software, environment, network, rules and
   standing procedures. Day-to-day activity and work-in-progress belong in
@@ -30,11 +30,29 @@ Base robot: NASA/JPL Open Source Rover v3.1.0 ("classic" OSR)
   Speed: user's video estimate ~1 m/s normal, ~2 m/s turbo (2026-12-13) -- about 2x what the
     joystick config asks for (0.5 / 1.0 m/s): speed scaling is off somewhere (open item).
 
-Compute (as of 2026-12-13; Pi 5 upgrade planned)
-  Raspberry Pi 4 Model B Rev 1.1, 4 GB; SD card 128 GB (SC128).
-  Ubuntu 22.04.4 LTS, kernel 5.15.0-1061-raspi, ROS 2 Humble.
-  /boot/firmware/config.txt: enable_uart=1, dtoverlay=disable-bt, dtparam i2c_arm/spi on.
-  /home/ubuntu/Desktop/SystemConfig.txt = the user's hardware/OS snapshot (lshw style).
+Compute -- Raspberry Pi 5 since 2026-12-13
+  Raspberry Pi 5 Model B Rev 1.0, 8 GB; SanDisk Extreme 256 GB microSD (NVMe planned: Geekworm
+    X1001 + Ediloca EN600 PRO 256 GB, same as Stormy; then BOOT_ORDER 0xf416 like Stormy).
+  Ubuntu 24.04.5 LTS DESKTOP (like Stormy), kernel 6.8.0-1068-raspi (2026-12-13), ROS 2 Jazzy
+    from the STABLE ROS apt channel (ros2-apt-source 1.3.0; Stormy is on ros2-testing):
+    ros-jazzy-desktop + ros-dev-tools + ros-jazzy-rmw-cyclonedds-cpp; rosdep initialised;
+    ~/.bashrc sources /opt/ros/jazzy/setup.bash. No Nav2 / robot_localization yet.
+  Bootloader EEPROM 2025-12-08, BOOT_ORDER=0xf41 (SD, USB, repeat).
+  sudo without password: /etc/sudoers.d/90-ubuntu-nopasswd (like LinuxBox). ubuntu is in
+    dialout (RoboClaw serial) and video (vcgencmd).
+  Power on the bench: CanaKit official 27 W USB-C (5 V 5 A) -> EXT5V 5.22 V,
+    usb_max_current_enable=1. Rover power (OSR PCB D24V50F5 or a 52Pi PD board) not yet wired.
+  HEAT: no cooler yet -> 73.6 C and soft-temp throttling at first boot (throttled=0xe0000);
+    Active Cooler ordered. Check with vcgencmd measure_temp / get_throttled (sticky bits;
+    a reboot clears them). NEVER read /sys/.../get_throttled (kernel logs a WARNING trace).
+  Pi 5 LED: green = running, red = off/standby. (Pi 4: solid red = power OK, green = SD activity.)
+  NOT YET on the Pi 5: osr_ws / the robot code, a clone of this repo, a GitHub key, NoMachine,
+    /boot/firmware/config.txt UART setup for the RoboClaws.
+  FALLBACK = the Pi 4's 128 GB SD card (SC128), kept untouched: Raspberry Pi 4 Model B Rev 1.1
+    4 GB, Ubuntu 22.04.4, kernel 5.15.0-1061-raspi, ROS 2 Humble, config.txt enable_uart=1 +
+    dtoverlay=disable-bt + i2c/spi on, Desktop/SystemConfig.txt (lshw snapshot). Reference
+    copies of its dotfiles + package lists: HankRearden C:\Users\jhphe\claude-probe\audacity-pi4\
+    (NOT in git; bash history). Pi 4 aliases: c = clear, scram = sudo shutdown -h now.
 
 RoboClaws (packet serial, one bus)
   device /dev/serial1 (-> ttyAMA0; /dev/serial0 also -> ttyAMA0), 115200 baud,
@@ -51,7 +69,7 @@ RoboClaws (packet serial, one bus)
   Geometry (ROS/osr_bringup/config/osr_params.yaml): d1 0.184, d2 0.267, d3 0.267,
     d4 0.2556, wheel_radius 0.075 m, drive_no_load_rpm 31.0 (stock value -- suspect, see Speed).
 
-Software / code
+Software / code (as on the Pi 4 card; to be brought to the Pi 5 in Stage 3)
   ROS 2 workspace: /home/ubuntu/osr_ws, package repo /home/ubuntu/osr_ws/src/osr-rover-code
     remotes: origin = Achllle/osr-rover-code (https); jhphelan = JHPHELAN/osr-rover-code (ssh,
     the user's fork; GitHub source nasa-jpl/osr-rover-code).
@@ -77,21 +95,33 @@ Software / code
     AUDACITY once; SystemConfig.txt lists a Movidius MyriadX); ~/ydlidar_ros2_ws = old YDLidar
     test, NOT used (its drive belt broke), still sourced in ~/.bashrc.
 
-GitHub access from AUDACITY (since 2026-12-13)
-  Own key /home/ubuntu/.ssh/id_ed25519 ("ubuntu@AUDACITY"), registered on the JHPHELAN GitHub
-    account as "AUDACITY Pi4" (replace with an "AUDACITY Pi5" key on the new card and delete
-    the Pi4 one). git identity (~/.gitconfig): JHPHELAN <jhphelan@hal-pc.org> (same as Stormy).
-  HankRearden -> AUDACITY: passwordless ssh ubuntu@AUDACITY (HankRearden id_ed25519 in
-    AUDACITY ~/.ssh/authorized_keys since 2026-12-13; ~/.ssh/config Host AUDACITY).
+GitHub access from AUDACITY
+  Pi 4 card (2026-12-13): own key /home/ubuntu/.ssh/id_ed25519 ("ubuntu@AUDACITY"), registered
+    on the JHPHELAN GitHub account as "AUDACITY Pi4"; ~/.gitconfig JHPHELAN <jhphelan@hal-pc.org>.
+  Pi 5: NO GitHub key yet -> make an "AUDACITY Pi5" key the same way (ssh-keygen -t ed25519
+    -C ubuntu@AUDACITY -N ""; user pastes the .pub at github.com/settings/keys), set the same
+    git identity, then delete the "AUDACITY Pi4" key on GitHub once the Pi 4 card is retired.
+  HankRearden -> AUDACITY: passwordless `ssh AUDACITY` (HankRearden id_ed25519 in the Pi 5's
+    ~/.ssh/authorized_keys; HankRearden ~/.ssh/config Host AUDACITY -> HostName 192.168.68.69).
+    Pi 5 host key ED25519 SHA256:N0WQp38Ixz4IfNG0U2DBHF6SPy6UTyr8fYAtVVjCN18.
+    GOTCHA: copying a key with `type key.pub | ssh ...` from a conda "(base) PS" PowerShell
+    wrote a UTF-8 BOM + CRLF into authorized_keys and sshd ignored it. Check with cat -A; fix
+    with sed -i '1s/^\xEF\xBB\xBF//; s/\r$//' ~/.ssh/authorized_keys.
 
 Network
-  eth0 192.168.68.94, wlan0 192.168.68.95 (seen 2026-12-13; reservation status not checked).
+  Pi 5: wlan0 192.168.68.69 = DHCP RESERVATION in the Deco app (2026-12-13); WiFi H0bb1tH0l3.
+    eth0 192.168.68.60 on the bench cable (not offered for reservation).
+  The names AUDACITY / AUDACITY.local do NOT resolve from HankRearden -> use the IP (the ssh
+    config above does). (Pi 4 was eth0 .94 / wlan0 .95.)
 
 PLANNED (decided 2026-12-13; progress in the notes)
-  Raspberry Pi 5 on a FRESH SD card (keep the Pi 4 card as a fallback), Ubuntu 24.04 Noble,
-    ROS 2 Jazzy -- same as Stormy/LinuxBox. 26.04 Resolute / Lyrical deferred.
+  DONE 12-13: Pi 5 on a fresh SD card, Ubuntu 24.04 Noble, ROS 2 Jazzy (same as Stormy /
+    LinuxBox). 26.04 Resolute / Lyrical deferred.
+  NEXT: Stage 3 = bring the Humble code (branch audacity/humble-2024) to the Pi 5, port to
+    Jazzy, joystick driving; move to NVMe when the parts arrive.
   Sensors: LD19 lidar (same unit type + Sergei's ldlidar_sl_ros2 as Stormy), GPS, IMU, sonar,
     depth camera = OAK-D (Stormy's) or Intel RealSense D455 (has its own IMU).
+  Parts: SHOPPING-LIST.md in this repo.
 
 RoboMagellan rules (robogames.net/rules/magellan.php, Seattle Robotics Society rules;
   site cert expired -- read it over http)
@@ -128,5 +158,8 @@ Session rituals
 AI dialog
   One step at a time; wait for "done" before giving more directions; no long contingency lists.
   Output in PLAIN TEXT (command boxes only) so it can be pasted into notes.
-  Read-only commands may be run without asking; ASK before changing any file.
+  Read-only commands may be run without asking; ASK before changing any file (exception: the
+    day's note may be appended + committed locally as a crash guard).
+  Always say WHICH machine and WHICH window/shell a command is for, and write it for that
+    shell (HankRearden: PowerShell uses $env:USERPROFILE, cmd uses %USERPROFILE%).
   When editing files: say which file, which line(s), before/after.
