@@ -141,3 +141,18 @@ AUDACITY over ssh. Incremental crash-guard note.
 - Pi 5 state: Ubuntu 24.04.5 LTS, kernel 6.8.0-1064-raspi, 7.7 GiB, card 238 GB 4% used,
   372 updates pending, no ROS. sudo needs a password (no NOPASSWD yet); ubuntu not in video
   (vcgencmd fails: /dev/vcio) or dialout (RoboClaw serial).
+
+## Pi 5 setup (~15:45-16:10)
+- User at the console: /etc/sudoers.d/90-ubuntu-nopasswd (ubuntu NOPASSWD, like LinuxBox) +
+  usermod -aG dialout,video ubuntu. Verified sudo -n OK.
+- Power/heat before updates: EXT5V 5.21 V (CanaKit OK); temp 73.6 C, throttled=0xe0000 =
+  soft temp limit + throttling occurred since boot, NO under-voltage -> heat (no cooler yet).
+- Upgrade 15:52-16:00 (detached script, log ~/upgrade-20261213.log, confold): apt full-upgrade
+  OK (APT_RC=0); bootloader EEPROM 2023-12-06 -> 2025-12-08 flashed + VERIFY SUCCESS. Temp
+  39-48 C during the upgrade. Reboot required -- user DECLINED my reboot for now; pending.
+- Pushed audacity main 5f5214e..2dc0d29 (photo now shows on GitHub).
+- Orders (user ~16:15): Amazon cart ordered -- Active Cooler + NVMe setup on the way; 52Pi
+  PD power board ON HOLD. Stormy's parts (stingray BOM): 52Pi PD Power Extension Board
+  ($22.94, 12-24 V in, stacks ABOVE the Pi 5, replaced Stormy's buck converter), Geekworm
+  X1001 PCIe HAT ($13.90, BELOW the 52Pi), Ediloca EN600 PRO 256 GB ($54.99), M2.5 18 mm + 6 mm
+  brass standoffs. Stormy's BOM lists no cooler.
