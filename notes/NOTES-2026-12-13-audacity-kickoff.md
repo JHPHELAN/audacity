@@ -108,3 +108,17 @@ AUDACITY over ssh. Incremental crash-guard note.
   boot can also be the Pi 4 not detecting a monitor attached after power-on.
 - Side effect (disclosed): reading the deprecated /sys/.../get_throttled made the kernel log a
   one-time WARNING stack trace at 14:10:28 -- harmless; use vcgencmd only.
+
+## Stage 2 begins (~14:30)
+- Stormy as the template (read 12-13): Ubuntu 24.04.4 DESKTOP (graphical.target), NoMachine
+  9.11.7, Jazzy, boots from NVMe EDILOCA EN600Pro 256 GB, EEPROM BOOT_ORDER=0xf416 (NVMe, SD,
+  USB), PSU_MAX_CURRENT=5000, usb_max_current_enable=1. Added the EN600Pro to SHOPPING-LIST.md.
+- User writing Ubuntu Desktop 24.04.x LTS (64-bit) to the SanDisk Extreme 256 GB with Raspberry
+  Pi Imager on HankRearden (no OS customisation -- Desktop runs its own first-boot setup).
+  First boot: name James Phelan, computer AUDACITY, user ubuntu, WiFi H0bb1tH0l3.
+- Pi 4 home inventory before shutdown: nothing important outside git. Reference copies
+  (NOT in the repo -- bash history may hold secrets) on HankRearden
+  C:\Users\jhphe\claude-probe\audacity-pi4\: .bash_history, .bashrc, .bash_aliases,
+  Services.txt, dev.after, SystemConfig.txt, Pictures/, apt-manual.txt (148),
+  ros-humble-packages.txt (308), pip3-list.txt (236). Pi 4 aliases: c = clear,
+  scram = sudo shutdown -h now. The 128 GB Pi 4 card is kept untouched as the fallback.
