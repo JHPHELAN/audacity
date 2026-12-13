@@ -163,3 +163,17 @@ AUDACITY over ssh. Incremental crash-guard note.
   2025-12-08 "up to date", BOOT_ORDER 0xf41 (SD first), throttled=0x0, 62.6 C idle (no cooler),
   EXT5V 5.22 V, usb_max_current_enable=1 (CanaKit seen as 5 A), groups incl. dialout + video,
   0 updates pending.
+
+## ROS 2 Jazzy installed (16:47-16:58) -- Stage 2 software done
+- Stormy for comparison: ros-jazzy-desktop + navigation2 + nav2-bringup + robot-localization
+  + ros2-control + rmw-cyclonedds-cpp, 578 ros-jazzy pkgs, ros-dev-tools; Stormy is on the
+  ros2-TESTING channel. AUDACITY uses the STABLE channel.
+- Detached script /tmp/rosinst.sh, log ~/ros-jazzy-install-20261213.log: universe + curl;
+  ros2-apt-source 1.3.0 (packages.ros.org/ros2/ubuntu noble main = stable); apt install
+  ros-jazzy-desktop ros-dev-tools ros-jazzy-rmw-cyclonedds-cpp (1136 packages, 299
+  ros-jazzy); rosdep init + update; ~/.bashrc += source /opt/ros/jazzy/setup.bash.
+  ALL_OK, ROS_DISTRO=jazzy, card 12 GB / 6%. Temp peak 75.2 C, never throttled (0x0).
+- Smoke test by the user at AUDACITY's console (two fresh terminals): demo_nodes_cpp talker +
+  demo_nodes_py listener -> WORKING.
+- Not yet: Nav2/robot_localization (Stage 5), CycloneDDS unicast config (when AUDACITY talks
+  to LinuxBox), NoMachine, NVMe move (parts ordered).
