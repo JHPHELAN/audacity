@@ -82,4 +82,29 @@ AUDACITY over ssh. Incremental crash-guard note.
 - Created PUBLIC https://github.com/JHPHELAN/audacity (Apache-2.0), lower case.
   HankRearden: C:\Users\jhphe\OneDrive\Documents\My Downloads\Robotics\AUDACITY\audacity-repo
   (parallel to stingray). First files: README.md, context.txt, .github/copilot-instructions.md,
-  this note. To clone on AUDACITY at /home/ubuntu/audacity.
+  this note. Pushed 5f5214e. Cloned on AUDACITY at /home/ubuntu/audacity (5f5214e).
+- AI memory (HankRearden Claude) now points sessions opened in the stingray window here for
+  AUDACITY work.
+- User: crash-guard note commits need no ask; other files and pushes still ask.
+
+## Photo + shopping list (~14:15)
+- images/nespresso_odacio.png (the official coffee; from Photos\Audacity Logo\Nespresso
+  Odacio.png) shown in README with "Image: Nespresso" credit. The 33 AI-generated AUDACITY
+  logos in that folder (Aug 2025): user not happy with any -- not used.
+- SHOPPING-LIST.md started. Have: Pi 5 8 GB, SanDisk Extreme 256 GB microSD, RealSense D455.
+  Buy: NVMe SSD + under-Pi adapter (may fit on the OSR PCB under the Pi -- check), official
+  Active Cooler, 52Pi power board and/or 5 V 5 A+ buck. To decide: GPS, IMU, sonar, fail-safe
+  stop, LD19 (spare?).
+
+## Power on the Pi 4 -- no fault found (~14:10)
+- vcgencmd get_throttled = 0x0 (this boot, up since 09:30); kernel log has ZERO under-voltage
+  messages across all logged boots (2024-09 .. today).
+- Today's short boots 09:25:56 (18 s; fully booted, "Startup finished 32 s") and 09:26:29
+  (4 min) ended with no shutdown lines = the user cutting power on purpose while unsure of the
+  boot (user). The Pi has no RTC: early lines carry the fake "Nov 21" clock until NTP.
+- LED confusion explained: Pi 4 solid RED = power LED OK (blinks/off on under-voltage),
+  flickering GREEN = SD activity -> healthy. Pi 5 single LED: green running, red off/standby.
+- So the PCB's Pololu D24V50F5 (5 V 5 A buck) is not known to be at fault; a no-HDMI-picture
+  boot can also be the Pi 4 not detecting a monitor attached after power-on.
+- Side effect (disclosed): reading the deprecated /sys/.../get_throttled made the kernel log a
+  one-time WARNING stack trace at 14:10:28 -- harmless; use vcgencmd only.

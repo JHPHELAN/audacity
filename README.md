@@ -8,6 +8,10 @@ traffic cones at GPS waypoints, outdoors, with no help from a human.
 
 Official coffee: [Nespresso Odacio](https://www.nespresso.com/us/en/order/capsules/vertuo/odacio-vertuo-coffee-pods).
 
+<img src="images/nespresso_odacio.png" alt="Nespresso Odacio Vertuo coffee: sleeve, glass and capsule" width="400">
+
+<sub>Image: Nespresso.</sub>
+
 ## What is in this repository
 
 This repo holds the notes and orientation for the project, not the robot code.
