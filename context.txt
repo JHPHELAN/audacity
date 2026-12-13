@@ -1,0 +1,132 @@
+AUDACITY context.txt -- CANONICAL copy in the audacity repo (JHPHELAN/audacity), edited on
+  HankRearden at C:\Users\jhphe\OneDrive\Documents\My Downloads\Robotics\AUDACITY\audacity-repo
+  and checked out on the rover at /home/ubuntu/audacity (git pull FIRST there, then read).
+  Created 2026-12-13.
+
+SCOPE of this file: ONLY stable facts -- hardware, software, environment, network, rules and
+  standing procedures. Day-to-day activity and work-in-progress belong in
+  notes/NOTES-YYYY-MM-DD-*.md. Promote something here only once it is a settled fact.
+  Shared facts about HankRearden, LinuxBox and the home LAN (Deco mesh 192.168.68.0/22) live in
+  the stingray repo's context.txt (JHPHELAN/stingray); not repeated here.
+
+Identity
+  Proper name AUDACITY (all caps, for her audacious ambitions vs the stock OSR); repo and
+    GitHub names lower case (audacity).
+  Computer name ubuntu@AUDACITY (static hostname AUDACITY)
+  Official coffee: Nespresso Odacio (Vertuo)
+    https://www.nespresso.com/us/en/order/capsules/vertuo/odacio-vertuo-coffee-pods
+  Goal: autonomous RoboMagellan (rules summary below).
+
+Base robot: NASA/JPL Open Source Rover v3.1.0 ("classic" OSR)
+  https://github.com/nasa-jpl/open-source-rover/tree/v3.1.0
+  6 wheels, rocker-bogie with differential pivot, 4 corner wheels steered (6-wheel Ackermann,
+    can turn in place).
+  Stock OSR spec (from the v3.1.0 README; not measured on AUDACITY): 28 lb, 24 x 14 in,
+    top speed 1.75 m/s, battery 14.8 V 5.2 Ah Li-ion (BatterySpace, Tamiya connector).
+  Electronics: NASA control board PCB, 5 RoboClaw 2x7A motor controllers.
+  Corner steering motors: ServoCity 45 RPM HD planetary (no relative encoder) + US Digital MA3
+    absolute encoders (analog 0-2 V -> 2000 ticks; 16/48 gearing -> gear_ratio 0.3333).
+  Head (Arduino Uno + LED matrix) OMITTED -- noncontributory.
+  Speed: user's video estimate ~1 m/s normal, ~2 m/s turbo (2026-12-13) -- about 2x what the
+    joystick config asks for (0.5 / 1.0 m/s): speed scaling is off somewhere (open item).
+
+Compute (as of 2026-12-13; Pi 5 upgrade planned)
+  Raspberry Pi 4 Model B Rev 1.1, 4 GB; SD card 128 GB (SC128).
+  Ubuntu 22.04.4 LTS, kernel 5.15.0-1061-raspi, ROS 2 Humble.
+  /boot/firmware/config.txt: enable_uart=1, dtoverlay=disable-bt, dtparam i2c_arm/spi on.
+  /home/ubuntu/Desktop/SystemConfig.txt = the user's hardware/OS snapshot (lshw style).
+
+RoboClaws (packet serial, one bus)
+  device /dev/serial1 (-> ttyAMA0; /dev/serial0 also -> ttyAMA0), 115200 baud,
+    addresses 128, 129, 130, 131, 132. Config:
+    osr-rover-code ROS/osr_bringup/config/roboclaw_params.yaml.
+  Mapping:
+    128 M1 drive right front    128 M2 drive right middle
+    129 M1 drive right back     129 M2 drive left back
+    130 M1 drive left middle    130 M2 drive left front
+    131 M1 corner right front   131 M2 corner right back
+    132 M1 corner left back     132 M2 corner left front
+  Drive motors: ticks_per_rev 28, gear_ratio 26.9 (NOT the stock ~172:1; faster motors).
+  drive_acceleration_factor 0.5, corner_acceleration_factor 0.8, velocity_timeout 2.0 s.
+  Geometry (ROS/osr_bringup/config/osr_params.yaml): d1 0.184, d2 0.267, d3 0.267,
+    d4 0.2556, wheel_radius 0.075 m, drive_no_load_rpm 31.0 (stock value -- suspect, see Speed).
+
+Software / code
+  ROS 2 workspace: /home/ubuntu/osr_ws, package repo /home/ubuntu/osr_ws/src/osr-rover-code
+    remotes: origin = Achllle/osr-rover-code (https); jhphelan = JHPHELAN/osr-rover-code (ssh,
+    the user's fork; GitHub source nasa-jpl/osr-rover-code).
+    ACTIVE BRANCH audacity/humble-2024 (0e9b97e, pushed 2026-12-13) = Achllle foxy/nav2
+      (a85f042) + the user's Humble port 2023-11..2024-08: typed parameter declarations
+      (rover.py, roboclaw_wrapper.py), serial port opened in roboclaw.py __init__, launch
+      ROS/osr_bringup/launch/osr_mod_launch.py (roboclaw_wrapper + rover + teleop_twist_joy +
+      joy; no head), plus reference copies (*_ORIGINAL.py, roboclaw_wrapper_PHELAN.py,
+      scripts/roboclawtest.py.{FOXY,HUMBLE,LLAMA7b}).
+    Other fork branches: Jammy-Humble (417e6f0, 2023-12-28 = foxy/nav2 minus led_screen),
+      ina260 (Achllle's INA260 test).
+    Known bug: rover.py enable_odometry -- get_parameter() returns an object that is always
+      truthy, so odometry cannot be turned off (fix in the Jazzy port).
+    Not ours: ROS/osr_bringup/config/sick_lms_5xx.yaml (Achille's sensor launch, 33d8849);
+      osr_params_mod.yaml and roboclaw_params_mod.yaml are EMPTY files.
+  Joystick (osr_mod_launch.py): Xbox 360 pad (USB 045e:028e), joy device 0; hold button 4 (LB)
+    to drive, 5 (RB) turbo; axis 1 linear, axis 3 yaw; scale_linear 0.5, turbo 1.0 m/s;
+    scale_angular 1.0, turbo 3.95 rad/s; publishes /cmd_vel_intuitive.
+  UPSTREAM nasa-jpl/osr-rover-code master now targets the NEWER OSR (3 RoboClaws for drive +
+    PCA9685 servo steering) -- NOT drop-in for v3.1.0's RoboClaw corner motors. Worth
+    borrowing: Jazzy + Gazebo Harmonic sim (#239) and wheel-odometry fixes (#240), 2026-12-09.
+  Also installed: depthai ROS packages (Humble 2.10.3) + ~/Luxonis/depthai (an OAK was on
+    AUDACITY once; SystemConfig.txt lists a Movidius MyriadX); ~/ydlidar_ros2_ws = old YDLidar
+    test, NOT used (its drive belt broke), still sourced in ~/.bashrc.
+
+GitHub access from AUDACITY (since 2026-12-13)
+  Own key /home/ubuntu/.ssh/id_ed25519 ("ubuntu@AUDACITY"), registered on the JHPHELAN GitHub
+    account as "AUDACITY Pi4" (replace with an "AUDACITY Pi5" key on the new card and delete
+    the Pi4 one). git identity (~/.gitconfig): JHPHELAN <jhphelan@hal-pc.org> (same as Stormy).
+  HankRearden -> AUDACITY: passwordless ssh ubuntu@AUDACITY (HankRearden id_ed25519 in
+    AUDACITY ~/.ssh/authorized_keys since 2026-12-13; ~/.ssh/config Host AUDACITY).
+
+Network
+  eth0 192.168.68.94, wlan0 192.168.68.95 (seen 2026-12-13; reservation status not checked).
+
+PLANNED (decided 2026-12-13; progress in the notes)
+  Raspberry Pi 5 on a FRESH SD card (keep the Pi 4 card as a fallback), Ubuntu 24.04 Noble,
+    ROS 2 Jazzy -- same as Stormy/LinuxBox. 26.04 Resolute / Lyrical deferred.
+  Sensors: LD19 lidar (same unit type + Sergei's ldlidar_sl_ros2 as Stormy), GPS, IMU, sonar,
+    depth camera = OAK-D (Stormy's) or Intel RealSense D455 (has its own IMU).
+
+RoboMagellan rules (robogames.net/rules/magellan.php, Seattle Robotics Society rules;
+  site cert expired -- read it over http)
+  Robot: fully autonomous; < 50 lb; fits 4 x 4 ft footprint, center of mass < 4 ft high; a
+    sensor mast may rise above 4 ft inside a 6 x 6 in column. Off-board computing over
+    wireless IS allowed. No engines; must stay on the ground.
+  Course: outdoors (pavement, dirt, rocks, grass, hills, gullies, trees, curbs, weeds; maybe
+    wet). Start, destination and bonus waypoints = 18 in orange traffic cones at lat/long given
+    as degrees + decimal minutes to 4 places (N 47 22.1245 W 122 32.0493), datum WGS84.
+    Start-to-destination straight line < 1000 ft; not line of sight; some GPS-poor spots.
+  Play: coordinates announced at the contest, then 30 min for changes (you may walk the course
+    with a handheld GPS/phone but the robot may not go on it). 3 attempts, 15 min each,
+    30 min between. Start near the start cone.
+  Must TOUCH the destination cone and STOP. Bonus cones: touch without moving or knocking
+    over; multipliers 0.1..0.9 multiply the time score (500 s x 0.5 x 0.1 = 25). Mandatory
+    waypoints / order may be specified. Crossing a boundary = no score for that attempt.
+    Did-not-finish = distance remaining; any finisher beats every non-finisher.
+  NO differential GPS, NO external beacons or markers; only on-board GPS / IMU.
+  SAFETY: fail-safe stop is mandatory -- letting go of / dropping the stop device must halt
+    all motion within 3 s; may resume after re-engaging (paused time is not counted).
+    R/C driving only outside contest runs.
+
+Session rituals
+  Startup  = Read, Recall, Pull
+    Read   .github/copilot-instructions.md AND this context.txt
+    Recall the NEWEST notes/NOTES-*.md (by date), state back where we left off
+    Pull   latest on the repo(s) you will touch (git pull --ff-only)
+  Shutdown = Recap, Remember, Push
+    Recap  what changed and what was learned
+    Remember write/finish the day's notes/NOTES-*.md and update this context.txt
+    Push   notes/context -> JHPHELAN/audacity main; robot code -> JHPHELAN/osr-rover-code
+  During = commit the day's note incrementally as findings land (local crash guard).
+
+AI dialog
+  One step at a time; wait for "done" before giving more directions; no long contingency lists.
+  Output in PLAIN TEXT (command boxes only) so it can be pasted into notes.
+  Read-only commands may be run without asking; ASK before changing any file.
+  When editing files: say which file, which line(s), before/after.
