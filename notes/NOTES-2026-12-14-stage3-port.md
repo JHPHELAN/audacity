@@ -52,3 +52,28 @@ AUDACITY over ssh. Incremental crash-guard note.
   REMOTES CHANGED vs the Pi 4 card: origin = JHPHELAN fork (ssh); upstream = nasa-jpl (https,
   for borrowing the Jazzy sim / odometry fixes). No Achllle remote (his work is already in the
   branch). Packages under ROS/: osr_bringup, osr_control, osr_interfaces, led_screen. Not built yet.
+
+## The fan, per the user
+- An old computer fan (draws in the side, blows out one edge) on an old Radio Shack 3-12 V wall
+  wart set to 9 V, barrel jack wired to the fan. Normally the soldering fume fan. "Aggie
+  engineered" (Texas A&M: improvised from what's on hand, and it works; the user's wife's family
+  are SERIOUS Aggies).
+
+## First Jazzy build (08:29:51-08:30:12) -- PASSES
+- On AUDACITY: cd ~/osr_ws; colcon build --symlink-install --packages-skip led_screen
+  -> 3 packages (osr_interfaces 16.3 s, osr_bringup, osr_control) in 20 s, exit 0.
+- Only warnings: SetuptoolsDeprecationWarning in osr_control setup.cfg (script-dir ->
+  script_dir, install-scripts -> install_scripts). Harmless now; easy fix later.
+- led_screen already has COLCON_IGNORE (colcon: "ignoring unknown package") -> the skip flag is
+  not needed.
+- No rosdep gaps ("All system dependencies have been satisfied"; python3-serial 3.5).
+
+## Temperature plot during the build (user asked for a picture, not numbers)
+- Foxglove not used: AUDACITY has no foxglove_bridge and nothing publishes temperature.
+- AUDACITY ~/claude-probe/templog.sh = 1 Hz CSV (epoch, temp, ARM clock, throttled, load),
+  started with setsid nohup, stopped by PID (~/claude-probe/templog.pid).
+- Run temp-20261214-082828.csv (204 s: 83 s idle, 20 s build, ~100 s cool-down). Plot with
+  HankRearden C:\Users\jhphe\claude-probe\audacity\plot_temp.py -> temp-20261214-build.png.
+- Result: idle ~37.5 C, peak 50.5 C at the end of the build (ARM at 2.4 GHz the whole build),
+  back to ~40 C within ~25 s after; get_throttled 0x0 throughout. Fan is fine for a short load;
+  a 20 s build is NOT a sustained load test.
