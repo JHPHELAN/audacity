@@ -133,10 +133,15 @@ AUDACITY over ssh. Incremental crash-guard note.
   just passed between the two headers.
 - CAUTION: R1 4.7K pulls /RXD (Pi pin 10) up to +5V (the RoboClaw 5 V logic rail) -- the RoboClaws'
   multi-unit TX is open drain. Pi GPIO is 3.3 V only, so the Pi's RX pin sits ~0.3 mA into its
-  protection diode whenever the bus idles. Possible contributor to dead GPIO 15? Not proven.
-  Safer: pull-up to 3.3 V (R1's +5V leg -> board 3.3V, header pin 1/17), check with a meter.
+  protection diode whenever the bus idles. NOT the cause of the bad pins (user: the spare Pi 5
+  never lived on AUDACITY). User: the Pi 4 tolerated it fine for years; the Pi 5 might differ;
+  R1 is wired on the PCB, not easy to switch. -> WATCH ITEM only (measure pin 10 idle voltage
+  once the good Pi 5 is on the ribbon).
 - USER IDEA: SWAP the Pi 5 boards between Stormy and AUDACITY -- on Stormy the RoboClaw is on
   plain DuPont jumpers to pins 8/10, so moving 2 wires there is easier than the ribbon.
+- User answers: (1) the BAD board = the AUDACITY bench board (serial ...3edb); Stormy's board
+  is good. (2) nothing on Stormy's pins 27/28 (uart1-pi5 line 62 is unused). (3) the 52Pi board
+  keeps all GPIO pins accessible -> pins 32/33 reachable on Stormy.
 - Board-bound things found (read-only, both Pis):
   Stormy board serial 8998fe4546fdecc1: EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
     PSU_MAX_CURRENT=5000, BOOT_UART=1; boots /dev/nvme0n1p2. config.txt line 61
