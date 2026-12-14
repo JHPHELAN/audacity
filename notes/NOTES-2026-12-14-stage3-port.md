@@ -142,6 +142,25 @@ AUDACITY over ssh. Incremental crash-guard note.
 - User answers: (1) the BAD board = the AUDACITY bench board (serial ...3edb); Stormy's board
   is good. (2) nothing on Stormy's pins 27/28 (uart1-pi5 line 62 is unused). (3) the 52Pi board
   keeps all GPIO pins accessible -> pins 32/33 reachable on Stormy.
+- Swap order proposed: (1) EEPROM on the bench board = Stormy's; (2) eth0 netplan match by name
+  on both; (3) Stormy UART -> uart4-pi5 + device /dev/ttyAMA4 in both RoboClaw yamls; (4) user
+  swaps boards + moves DuPont wires 8/10 -> 32/33; (5) Deco reservations; (6) test Stormy;
+  (7) later AUDACITY uart0-pi5 + roboclaw_params device /dev/ttyAMA0. Not on dongle day.
+
+## User caution: "a Pi 5-specific config setting for UARTs" -- found, it's config.txt
+- Stormy /boot/firmware/config.txt (on its NVMe) has a [pi5] SECTION, lines 60-63:
+  [pi5] / dtoverlay=uart0-pi5 / dtoverlay=uart1-pi5 / enable_uart=1, then [all] (line 64)
+  usb_max_current_enable=1. Lines under [pi5] apply only on a Pi 5 ([pi4] lines only on a Pi 4).
+- It lives on the BOOT DRIVE, so it travels with Stormy's NVMe in a board swap -- nothing to
+  move. The EEPROM holds only boot settings (BOOT_UART=1 = bootloader output on the Pi 5's
+  separate 3-pin debug connector / ttyAMA10, not the GPIO header).
+- AUDACITY SD config.txt has NO [pi5] section (lines 37-57: [pi4], [pi3+], [pi02], [cm4], [all])
+  -> step 7 adds the same [pi5] block there.
+- Neither cmdline.txt has a serial console (console=tty1 only); serial-getty@ttyAMA0 and
+  @ttyAMA10 inactive on both -> no boot messages on the RoboClaw bus.
+- Overlay README: dtoverlay=uart0 (Pi 4 style) can move uart0 to GPIO 32/33 or 36/37 -- the
+  Pi 5 has its own uartN-pi5 overlays instead; base dtparam uart0_console (2712 only) would put
+  the console on pins 8/10 -- NOT wanted.
 - Board-bound things found (read-only, both Pis):
   Stormy board serial 8998fe4546fdecc1: EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
     PSU_MAX_CURRENT=5000, BOOT_UART=1; boots /dev/nvme0n1p2. config.txt line 61
