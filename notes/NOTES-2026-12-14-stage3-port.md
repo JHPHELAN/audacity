@@ -44,3 +44,11 @@ AUDACITY over ssh. Incremental crash-guard note.
 - Verified from AUDACITY: github.com ED25519 host key SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU
   (= GitHub's published one); ssh -T -> "Hi JHPHELAN!" (test used a throwaway known_hosts,
   so github.com is NOT yet in AUDACITY ~/.ssh/known_hosts).
+
+## Repos cloned on the Pi 5 (~08:20, user OK)
+- ~/.ssh/known_hosts += github.com ED25519 (same verified fingerprint).
+- ~/audacity = JHPHELAN/audacity main at da4f5a9.
+- ~/osr_ws/src/osr-rover-code = JHPHELAN/osr-rover-code branch audacity/humble-2024 at 0e9b97e.
+  REMOTES CHANGED vs the Pi 4 card: origin = JHPHELAN fork (ssh); upstream = nasa-jpl (https,
+  for borrowing the Jazzy sim / odometry fixes). No Achllle remote (his work is already in the
+  branch). Packages under ROS/: osr_bringup, osr_control, osr_interfaces, led_screen. Not built yet.
