@@ -1,0 +1,26 @@
+# NOTES 2026-12-14 — AUDACITY Stage 3: code to the Pi 5, port to Jazzy
+
+Machine: AI session (Claude) on HankRearden, opened in the stingray-repo window, reaching
+AUDACITY over ssh. Incremental crash-guard note.
+
+## SESSION ROUTINES — do these EVERY session (carry this block forward)
+### OPEN — "Read, Recall, Pull"
+1. READ: .github/copilot-instructions.md AND context.txt (this repo's root).
+   On AUDACITY: PULL FIRST, then read. Path there: /home/ubuntu/audacity.
+2. RECALL: read the NEWEST notes/NOTES-YYYY-MM-DD-*.md BY DATE, state back where we left off,
+   wait for the user to confirm.
+3. PULL: git pull --ff-only on the repo(s) you'll touch (audacity main; osr-rover-code
+   active branch on AUDACITY).
+### DURING — commit the day's note INCREMENTALLY as findings land (local commits as crash guards).
+### CLOSE — "Recap, Remember, Push"
+1. RECAP. 2. REMEMBER: finish this note AND update context.txt (stable facts only).
+3. PUSH (notes/context -> JHPHELAN/audacity main; robot code -> JHPHELAN/osr-rover-code).
+
+## Startup state (07:49)
+- HankRearden audacity repo up to date at da4f5a9 (12-13 close-out).
+- Stingray side: MT7921AU dongle has NOT arrived yet (user) -> today is AUDACITY.
+- AUDACITY Pi 5 (read-only survey): up 19 min, kernel 6.8.0-1068-raspi, 62.6 C idle (still no
+  cooler), throttled=0x0. No GitHub key (~/.ssh has only authorized_keys), no git identity,
+  no ~/audacity, no ~/osr_ws. Serial: only /dev/ttyAMA10 (Pi 5 debug UART); no /dev/serial*
+  links, config.txt has no enable_uart / disable-bt (only i2c_arm + spi on). USB: keyboard +
+  Logitech receiver only.
