@@ -161,6 +161,22 @@ AUDACITY over ssh. Incremental crash-guard note.
 - Overlay README: dtoverlay=uart0 (Pi 4 style) can move uart0 to GPIO 32/33 or 36/37 -- the
   Pi 5 has its own uartN-pi5 overlays instead; base dtparam uart0_console (2712 only) would put
   the console on pins 8/10 -- NOT wanted.
+
+## Swap step 1 DONE: EEPROM on the bench board = Stormy's (~10:53, user OK)
+- Backup AUDACITY ~/claude-probe/eeprom-before.txt ([all] BOOT_UART=1, POWER_OFF_ON_HALT=0,
+  BOOT_ORDER=0xf41); new ~/claude-probe/eeprom-new.txt. sudo rpi-eeprom-config --apply flashed
+  it live (flashrom, "VERIFY: SUCCESS"; bootloader 2025-12-08 unchanged).
+- Rebooted over ssh; up again within ~75 s. As booted: BOOT_ORDER=0xf416, PCIE_PROBE=1,
+  PSU_MAX_CURRENT=5000 (+ BOOT_UART=1, POWER_OFF_ON_HALT=0) = Stormy's exactly. Still boots the
+  SD card (/dev/mmcblk0p2) with no NVMe fitted. throttled 0x0, 42.8 C just after boot.
+  Undo: sudo rpi-eeprom-config --apply ~/claude-probe/eeprom-before.txt + reboot.
+
+## Swap step 2 prep (read-only)
+- Stormy 50-cloud-init.yaml eth0: match name "eth0" AND macaddress (line 7), set-name (14),
+  Google DNS, dhcp4/6, route-metric 600. cloud-init network config DISABLED on Stormy.
+- AUDACITY 50-cloud-init.yaml eth0: match macaddress only (line 6), set-name (9), dhcp4/6.
+  cloud-init 26.2 ENABLED, network config NOT disabled (99-fake-cloud.cfg) -> add the same
+  network: {config: disabled} as Stormy so it can never rewrite the edited file.
 - Board-bound things found (read-only, both Pis):
   Stormy board serial 8998fe4546fdecc1: EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
     PSU_MAX_CURRENT=5000, BOOT_UART=1; boots /dev/nvme0n1p2. config.txt line 61
