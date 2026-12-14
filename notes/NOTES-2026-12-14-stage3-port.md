@@ -24,3 +24,10 @@ AUDACITY over ssh. Incremental crash-guard note.
   no ~/audacity, no ~/osr_ws. Serial: only /dev/ttyAMA10 (Pi 5 debug UART); no /dev/serial*
   links, config.txt has no enable_uart / disable-bt (only i2c_arm + spi on). USB: keyboard +
   Logitech receiver only.
+
+## Home-made fan (07:55)
+- User "Aggie engineered" a fan onto the Pi 5 (Active Cooler still on order).
+- Idle temp 62.6 C (no fan, 07:49) -> 38.4-38.9 C (fan, 5 reads 2 s apart, 07:55), throttled=0x0,
+  ARM 1.5 GHz (normal idle clock). Not yet tested under load.
+- How to check: AUDACITY terminal `vcgencmd measure_temp` (live: `watch -n 2 vcgencmd
+  measure_temp`, Ctrl-C to stop); from HankRearden PowerShell `ssh AUDACITY vcgencmd measure_temp`.
