@@ -202,6 +202,16 @@ AUDACITY over ssh. Incremental crash-guard note.
   confirm pin numbering on the empty header (pin 1 = 3.3 V, pin 2 = 5 V, pin 8 = Pi TX idle).
 - Numbering check (same state): pin 1 3.3 V, pin 2 4.9 V, pin 8 3.1 V (Pi TX idle high),
   pin 10 2.25 V again -> numbering right; 2.25 V on RXD is real.
+- Reading B: Pi 4 shut down, power unplugged, ribbon unplugged at the Pi; battery + RoboClaws on.
+  Empty header vs battery GND: pin 10 (RXD) = 2.244 V, pin 8 (TXD, undriven) = 0.245 V.
+- CONCLUSION: the board side itself idles RXD at ~2.24 V with or without the Pi (2.25 V with the
+  Pi 4 connected) -> the Pi's RX pin never sees more than ~2.25 V -> NO over-voltage, no clamp
+  current. R1 is NOT a risk to the Pi 5 (watch item CLOSED). The netlist's "4.7K to +5V" doesn't
+  match the measured idle level (on this board R1's top end may not be at 5 V, or the RoboClaws
+  load the line) -- cause not investigated.
+- Side note: a 2.24 V "idle high" is lowish for 3.3 V logic. The Pi 4 drove AUDACITY fine with
+  it; on the Pi 5 watch for RoboClaw read errors / CRC failures at the first real test.
+- RoboClaw S1 inputs (pin 8 line) are NOT pulled up (0.245 V undriven).
 - Board-bound things found (read-only, both Pis):
   Stormy board serial 8998fe4546fdecc1: EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
     PSU_MAX_CURRENT=5000, BOOT_UART=1; boots /dev/nvme0n1p2. config.txt line 61
