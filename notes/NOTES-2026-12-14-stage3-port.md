@@ -115,6 +115,9 @@ AUDACITY over ssh. Incremental crash-guard note.
   roboclaw_wrapper still dies on /dev/serial1 (expected). stop_motors() on exit NOT yet tested
   with real RoboClaws.
 - COMMITTED on AUDACITY: audacity/jazzy 6316357 "Jazzy port: clean Ctrl-C shutdown, motors
-  stopped on exit, odometry switch" (3 files). NOT pushed yet.
+  stopped on exit, odometry switch" (3 files).
+- PUSHED (user OK, ~09:40): git push -u origin audacity/jazzy -> new branch on
+  JHPHELAN/osr-rover-code; GitHub shows audacity/jazzy 6316357, audacity/humble-2024 0e9b97e.
+  AUDACITY now tracks origin/audacity/jazzy.
 - AI lesson again: pgrep -af / grep over ps matched my own ssh command line (harmless here, a
   read-only check) -- use the bracket trick on EVERY term or pgrep without -f.
