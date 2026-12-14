@@ -97,3 +97,16 @@ AUDACITY over ssh. Incremental crash-guard note.
      the node is Ctrl-C'd (SAFETY; RoboMagellan needs a fail-safe stop anyway).
   3. osr_control setup.cfg: script-dir / install-scripts -> script_dir / install_scripts.
 - No leftover processes after the test.
+
+## Branch audacity/jazzy + the 3 fixes (09:20, user OK) -- NOT committed yet
+- AUDACITY osr-rover-code: git switch -c audacity/jazzy (from audacity/humble-2024 0e9b97e).
+- Edits as proposed: rover.py line 49 .value; rover.py + roboclaw_wrapper.py main() wrapped in
+  try/except (KeyboardInterrupt, ExternalShutdownException)/finally (stop_motors in the wrapper's
+  finally; rclpy.try_shutdown()) + import of ExternalShutdownException; setup.cfg underscores.
+  py_compile OK; colcon build OK, osr_control stderr.log now EMPTY (setuptools warnings gone).
+- Relaunch (09:22): rover STILL tracebacks, now inside rover.destroy_node() in the finally.
+  Cause: Ctrl-C under ros2 launch delivers SIGINT TWICE (terminal/timeout signals the whole
+  process group, then launch forwards one; "user interrupted with ctrl-c (SIGINT) again"). The
+  first is caught, the second lands during cleanup. In roboclaw_wrapper that second SIGINT could
+  interrupt stop_motors() itself. Proposed: first line of each finally ignores further SIGINTs
+  (signal.signal(signal.SIGINT, signal.SIG_IGN)) + import signal.
