@@ -77,3 +77,23 @@ AUDACITY over ssh. Incremental crash-guard note.
 - Result: idle ~37.5 C, peak 50.5 C at the end of the build (ARM at 2.4 GHz the whole build),
   back to ~40 C within ~25 s after; get_throttled 0x0 throughout. Fan is fine for a short load;
   a 20 s build is NOT a sustained load test.
+- User: graph seen on HankRearden ("nice touch with the processor speed").
+- Pi 5 is NOT mounted on AUDACITY yet (waiting for the NVMe) -> no RoboClaws connected.
+
+## First launch on Jazzy, no hardware (08:56, 15 s, timeout -s INT)
+- ros2 launch osr_bringup osr_mod_launch.py: all 4 processes start.
+- teleop_node + joy_node: start and stop cleanly; teleop params as on the Pi 4 (LB enable, RB
+  turbo, axis 1 x 0.5 / turbo 1.0, axis 3 yaw 1.0 / turbo 3.95).
+- roboclaw_wrapper: dies at start, "Could not open serial port: /dev/serial1" -- EXPECTED (no
+  UART set up; roboclaw_params.yaml device "/dev/serial1", 115200; pins 8/10 off limits).
+- rover: starts ("Initializing Rover", "Calculting wheel odometry..."), no errors while
+  running; on Ctrl-C dies with a KeyboardInterrupt traceback (exit -2).
+- Code review (read-only) of what the launch showed:
+  1. rover.py line 48: should_calculate_odom = get_parameter("enable_odometry") (a Parameter
+     object, always truthy) -> needs .value (known bug from 12-13).
+  2. main() in rover.py and roboclaw_wrapper.py: rclpy.spin() then cleanup with no try/except.
+     On Jazzy Ctrl-C raises KeyboardInterrupt out of spin -> cleanup never runs. In
+     roboclaw_wrapper that skips wrapper.stop_motors() = motors are NOT commanded to stop when
+     the node is Ctrl-C'd (SAFETY; RoboMagellan needs a fail-safe stop anyway).
+  3. osr_control setup.cfg: script-dir / install-scripts -> script_dir / install_scripts.
+- No leftover processes after the test.
