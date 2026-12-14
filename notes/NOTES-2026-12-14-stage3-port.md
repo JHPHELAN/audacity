@@ -31,3 +31,14 @@ AUDACITY over ssh. Incremental crash-guard note.
   ARM 1.5 GHz (normal idle clock). Not yet tested under load.
 - How to check: AUDACITY terminal `vcgencmd measure_temp` (live: `watch -n 2 vcgencmd
   measure_temp`, Ctrl-C to stop); from HankRearden PowerShell `ssh AUDACITY vcgencmd measure_temp`.
+
+## Pi 5 header pins 8 + 10 are BAD (user, from prior experience and testing)
+- Pins 8 and 10 = GPIO 14 (TXD) and GPIO 15 (RXD) (user wrote "GPIO 15 and 15"; pins 8/10 are
+  14/15). Do NOT use them. The stock OSR runs the RoboClaw packet-serial bus on exactly this
+  UART -> it must move to another Pi 5 UART on other pins (e.g. uart2/3/4 via dtoverlay) and the
+  OSR board's TX/RX re-wired to those pins. To decide before the config.txt UART step.
+
+## GitHub key for the Pi 5 (08:06)
+- AUDACITY ~/.ssh/id_ed25519 (no passphrase), comment ubuntu@AUDACITY, fingerprint
+  SHA256:OJh8SuBdSh/16suMHxe5GtmxmDOvMsaejDhi1nE+X5Y. ~/.gitconfig JHPHELAN <jhphelan@hal-pc.org>.
+- User to add the .pub on GitHub as "AUDACITY Pi5".
