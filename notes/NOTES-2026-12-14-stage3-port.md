@@ -177,6 +177,21 @@ AUDACITY over ssh. Incremental crash-guard note.
 - AUDACITY 50-cloud-init.yaml eth0: match macaddress only (line 6), set-name (9), dhcp4/6.
   cloud-init 26.2 ENABLED, network config NOT disabled (99-fake-cloud.cfg) -> add the same
   network: {config: disabled} as Stormy so it can never rewrite the edited file.
+
+## Swap step 2 DONE: eth0 matched by NAME on both robots (11:18-11:22, user OK)
+- User: Stormy's eth0 is plugged in too (it had 192.168.68.73) -> tested live on both.
+- AUDACITY: backup /etc/netplan/50-cloud-init.yaml.bak.2026-12-14T11-18-11; removed the match
+  (macaddress) + set-name lines -> eth0: dhcp4/dhcp6 only. New
+  /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg = network: {config: disabled}.
+  netplan generate OK; netplan apply (detached) rc=0; eth0 .60 + wlan0 .69 back.
+- Stormy: backup /etc/netplan/50-cloud-init.yaml.bak.2026-12-14T11-18-58; removed match (name +
+  macaddress) + set-name; DNS 8.8.8.8/8.8.4.4 + route-metric 600 kept. generate OK, apply rc=0,
+  eth0 .73 OK. BUT the apply re-associated the WiFi and the RTL8812BU firmware failed during the
+  handshake ("failed to get tx report from firmware" 11:19:30 -> 4WAY_HANDSHAKE_TIMEOUT ->
+  wpa_supplicant "pre-shared key may be incorrect" -> NM "need authentication"). wifi-watchdog
+  11:20:25 reloaded rtw88_8822bu -> wlxUSB .66 back by 11:22. Verified over .66: routes wlxUSB
+  metric 100 / eth0 600, gateway ping 0% loss. LESSON: netplan apply on Stormy can wedge the
+  dongle -- only with eth0 (or the watchdog) as a backstop.
 - Board-bound things found (read-only, both Pis):
   Stormy board serial 8998fe4546fdecc1: EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
     PSU_MAX_CURRENT=5000, BOOT_UART=1; boots /dev/nvme0n1p2. config.txt line 61
