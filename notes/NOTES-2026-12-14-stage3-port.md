@@ -119,5 +119,36 @@ AUDACITY over ssh. Incremental crash-guard note.
 - PUSHED (user OK, ~09:40): git push -u origin audacity/jazzy -> new branch on
   JHPHELAN/osr-rover-code; GitHub shows audacity/jazzy 6316357, audacity/humble-2024 0e9b97e.
   AUDACITY now tracks origin/audacity/jazzy.
+
+## RoboClaw serial vs the bad pins -- planning (~10:00)
+- User: OSR control board connects to the Pi by a 40-pin RIBBON cable.
+- Pi 5 UART overlays (AUDACITY /boot/firmware/overlays/README): uart0-pi5 GPIO 14/15 (pins
+  8/10), uart1-pi5 GPIO 0/1 (27/28, HAT ID EEPROM pins), uart2-pi5 GPIO 4/5 (7/29), uart3-pi5
+  GPIO 8/9 (24/21, SPI0), uart4-pi5 GPIO 12/13 (32/33). uartN-pi5 -> /dev/ttyAMA<N> (Stormy has
+  uart0+uart1 -> ttyAMA0, ttyAMA1). No /dev/serial0/1 links on Ubuntu Pi 5.
+- OSR v3.1.0 control board netlist (nasa-jpl v3.1.0 electrical/pcb/control_board/Control
+  Board.net; copy in HankRearden C:\Users\jhphe\claude-probe\audacity\osr-v3.1.0\): two 40-pin
+  headers J4 + J15 (S9175-ND) wired pin-for-pin; ONLY pin 8 (/TXD -> RoboClaw RC1-5 pin 21) and
+  pin 10 (/RXD -> RC1-5 pin 22) go anywhere on the board, plus power/ground. Every other GPIO is
+  just passed between the two headers.
+- CAUTION: R1 4.7K pulls /RXD (Pi pin 10) up to +5V (the RoboClaw 5 V logic rail) -- the RoboClaws'
+  multi-unit TX is open drain. Pi GPIO is 3.3 V only, so the Pi's RX pin sits ~0.3 mA into its
+  protection diode whenever the bus idles. Possible contributor to dead GPIO 15? Not proven.
+  Safer: pull-up to 3.3 V (R1's +5V leg -> board 3.3V, header pin 1/17), check with a meter.
+- USER IDEA: SWAP the Pi 5 boards between Stormy and AUDACITY -- on Stormy the RoboClaw is on
+  plain DuPont jumpers to pins 8/10, so moving 2 wires there is easier than the ribbon.
+- Board-bound things found (read-only, both Pis):
+  Stormy board serial 8998fe4546fdecc1: EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
+    PSU_MAX_CURRENT=5000, BOOT_UART=1; boots /dev/nvme0n1p2. config.txt line 61
+    dtoverlay=uart0-pi5, 62 dtoverlay=uart1-pi5, 63 enable_uart=1. eth0 ..96:ac:b2,
+    wlan0 ..96:ac:b3, wlxUSB = dongle (MAC moves with the dongle; 10-wlxUSB.link).
+  AUDACITY bench board serial 8f731bd2058f3edb: EEPROM BOOT_ORDER 0xf41 only (no PCIE_PROBE, no
+    PSU_MAX_CURRENT); boots SD. eth0 ..1f:50:27, wlan0 ..1f:50:28.
+  Both: netplan 50-cloud-init.yaml pins eth0 to the board's MAC (-> wired Ethernet would NOT
+    come up after a swap). WiFi (NetworkManager netplan) is NOT MAC-pinned.
+  Deco DHCP reservations are by MAC: AUDACITY .69 = wlan0 ..1f:50:28; Stormy main .66 =
+    dongle (moves with it); Stormy wlan0 fallback .96 = ..96:ac:b3.
+  Stormy RoboClaw device_name "/dev/ttyAMA0" in articubot_one robots/stingray/config/
+    roboclaw.yaml line 11 AND roboclaw_driver config/motor_driver.yaml line 11 (keep identical).
 - AI lesson again: pgrep -af / grep over ps matched my own ssh command line (harmless here, a
   read-only check) -- use the bracket trick on EVERY term or pgrep without -f.
