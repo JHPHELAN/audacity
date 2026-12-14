@@ -110,3 +110,11 @@ AUDACITY over ssh. Incremental crash-guard note.
   first is caught, the second lands during cleanup. In roboclaw_wrapper that second SIGINT could
   interrupt stop_motors() itself. Proposed: first line of each finally ignores further SIGINTs
   (signal.signal(signal.SIGINT, signal.SIG_IGN)) + import signal.
+- Applied (user: "do the fix", 09:29): import signal + that line at the top of both finally
+  blocks. Relaunch: rover "process has finished cleanly" (no traceback); teleop/joy clean;
+  roboclaw_wrapper still dies on /dev/serial1 (expected). stop_motors() on exit NOT yet tested
+  with real RoboClaws.
+- COMMITTED on AUDACITY: audacity/jazzy 6316357 "Jazzy port: clean Ctrl-C shutdown, motors
+  stopped on exit, odometry switch" (3 files). NOT pushed yet.
+- AI lesson again: pgrep -af / grep over ps matched my own ssh command line (harmless here, a
+  read-only check) -- use the bracket trick on EVERY term or pgrep without -f.
