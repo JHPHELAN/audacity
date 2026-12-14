@@ -200,6 +200,8 @@ AUDACITY over ssh. Incremental crash-guard note.
   5 V pull-up) -> the Pi 4's RX pin is NOT being pushed above 3.3 V in this state. Something
   holds the line at 2.25 V (5 V via 4.7K would need ~3.9K to ground). Unexplained so far; first
   confirm pin numbering on the empty header (pin 1 = 3.3 V, pin 2 = 5 V, pin 8 = Pi TX idle).
+- Numbering check (same state): pin 1 3.3 V, pin 2 4.9 V, pin 8 3.1 V (Pi TX idle high),
+  pin 10 2.25 V again -> numbering right; 2.25 V on RXD is real.
 - Board-bound things found (read-only, both Pis):
   Stormy board serial 8998fe4546fdecc1: EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
     PSU_MAX_CURRENT=5000, BOOT_UART=1; boots /dev/nvme0n1p2. config.txt line 61
