@@ -192,6 +192,14 @@ AUDACITY over ssh. Incremental crash-guard note.
   11:20:25 reloaded rtw88_8822bu -> wlxUSB .66 back by 11:22. Verified over .66: routes wlxUSB
   metric 100 / eth0 600, gateway ping 0% loss. LESSON: netplan apply on Stormy can wedge the
   dongle -- only with eth0 (or the watchdog) as a backstop.
+
+## R1 / pin 10 measurement on the rover (user, ~12:00, waiting for Amazon)
+- Setup: Pi 4 still on the rover, running (HDMI, wired keyboard, wireless mouse), RoboClaws
+  powered, no ROS. Ribbon from the Pi to one OSR header; the OTHER header empty -> probed there.
+- Reading A: pin 10 (RXD) vs battery GND = 2.25 V. NOT the 3.3-3.8 V I predicted (Pi clamping a
+  5 V pull-up) -> the Pi 4's RX pin is NOT being pushed above 3.3 V in this state. Something
+  holds the line at 2.25 V (5 V via 4.7K would need ~3.9K to ground). Unexplained so far; first
+  confirm pin numbering on the empty header (pin 1 = 3.3 V, pin 2 = 5 V, pin 8 = Pi TX idle).
 - Board-bound things found (read-only, both Pis):
   Stormy board serial 8998fe4546fdecc1: EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
     PSU_MAX_CURRENT=5000, BOOT_UART=1; boots /dev/nvme0n1p2. config.txt line 61
