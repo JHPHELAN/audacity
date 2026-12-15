@@ -46,8 +46,10 @@ Compute -- Raspberry Pi 5 since 2026-12-13
     Active Cooler ordered. Check with vcgencmd measure_temp / get_throttled (sticky bits;
     a reboot clears them). NEVER read /sys/.../get_throttled (kernel logs a WARNING trace).
   Pi 5 LED: green = running, red = off/standby. (Pi 4: solid red = power OK, green = SD activity.)
-  NOT YET on the Pi 5: osr_ws / the robot code, a clone of this repo, a GitHub key, NoMachine,
-    /boot/firmware/config.txt UART setup for the RoboClaws.
+  ON THE Pi 5 SD CARD since 2026-12-14: GitHub key "AUDACITY Pi5", git identity, ~/audacity
+    (this repo), ~/osr_ws/src/osr-rover-code on branch audacity/jazzy (6316357; origin =
+    JHPHELAN fork, upstream = nasa-jpl), built on Jazzy. NOT YET: NoMachine, config.txt [pi5]
+    UART block for the RoboClaws.
   FALLBACK = the Pi 4's 128 GB SD card (SC128), kept untouched: Raspberry Pi 4 Model B Rev 1.1
     4 GB, Ubuntu 22.04.4, kernel 5.15.0-1061-raspi, ROS 2 Humble, config.txt enable_uart=1 +
     dtoverlay=disable-bt + i2c/spi on, Desktop/SystemConfig.txt (lshw snapshot). Reference
@@ -58,6 +60,8 @@ RoboClaws (packet serial, one bus)
   device /dev/serial1 (-> ttyAMA0; /dev/serial0 also -> ttyAMA0), 115200 baud,
     addresses 128, 129, 130, 131, 132. Config:
     osr-rover-code ROS/osr_bringup/config/roboclaw_params.yaml.
+  RXD (header pin 10) idles ~2.24 V on the OSR board with or without the Pi (measured
+    2026-12-14) -- no over-voltage on the Pi's RX pin despite the netlist's R1 4.7K to +5V.
   Mapping:
     128 M1 drive right front    128 M2 drive right middle
     129 M1 drive right back     129 M2 drive left back
@@ -98,9 +102,9 @@ Software / code (as on the Pi 4 card; to be brought to the Pi 5 in Stage 3)
 GitHub access from AUDACITY
   Pi 4 card (2026-12-13): own key /home/ubuntu/.ssh/id_ed25519 ("ubuntu@AUDACITY"), registered
     on the JHPHELAN GitHub account as "AUDACITY Pi4"; ~/.gitconfig JHPHELAN <jhphelan@hal-pc.org>.
-  Pi 5: NO GitHub key yet -> make an "AUDACITY Pi5" key the same way (ssh-keygen -t ed25519
-    -C ubuntu@AUDACITY -N ""; user pastes the .pub at github.com/settings/keys), set the same
-    git identity, then delete the "AUDACITY Pi4" key on GitHub once the Pi 4 card is retired.
+  Pi 5 (2026-12-14): own key ~/.ssh/id_ed25519 ("ubuntu@AUDACITY", fingerprint
+    SHA256:OJh8SuBdSh/16suMHxe5GtmxmDOvMsaejDhi1nE+X5Y), on GitHub as "AUDACITY Pi5"; same git
+    identity. Delete the "AUDACITY Pi4" key on GitHub once the Pi 4 card is retired.
   HankRearden -> AUDACITY: passwordless `ssh AUDACITY` (HankRearden id_ed25519 in the Pi 5's
     ~/.ssh/authorized_keys; HankRearden ~/.ssh/config Host AUDACITY -> HostName 192.168.68.69).
     Pi 5 host key ED25519 SHA256:N0WQp38Ixz4IfNG0U2DBHF6SPy6UTyr8fYAtVVjCN18.
