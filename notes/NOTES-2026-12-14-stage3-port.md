@@ -212,6 +212,36 @@ AUDACITY over ssh. Incremental crash-guard note.
 - Side note: a 2.24 V "idle high" is lowish for 3.3 V logic. The Pi 4 drove AUDACITY fine with
   it; on the Pi 5 watch for RoboClaw read errors / CRC failures at the first real test.
 - RoboClaw S1 inputs (pin 8 line) are NOT pulled up (0.245 V undriven).
+
+## Pi 5 board swap with Stormy (details in JHPHELAN/stingray notes/NOTES-2026-12-14-pi5-board-swap-prep.md)
+- AUDACITY gets Stormy's GOOD board (serial 8998fe4546fdecc1, Active Cooler on it, EEPROM
+  0xf416 NVMe-first); Stormy gets the bad-pin board. UART on AUDACITY stays on pins 8/10 (ribbon
+  untouched) -> later add a [pi5] block to AUDACITY's config.txt: dtoverlay=uart0-pi5 +
+  enable_uart=1, and roboclaw_params.yaml device "/dev/ttyAMA0" (was "/dev/serial1").
+- uart4 pins verified in bcm2712-rpi-5-b.dtb: rp1_uart4_12_13 TX gpio12, RX gpio13 (pull-up).
+- Parts ARRIVED ~17:00: Active Cooler (now going on the bad-pin board for Stormy), Geekworm X1001
+  + Ediloca EN600 PRO (for AUDACITY, under the good board), MT7921AU dongle(s) (Stormy).
+- Evening: Stormy sandwich assembled and mounted; Stormy not powered yet. AUDACITY DISASSEMBLED
+  (SD card holds everything done today: key, clones, audacity/jazzy build).
+- Wish: 4x M2.5 x 5 mm male/female standoffs to hold the X1001/NVMe while mounting -> SHOPPING-LIST.
+
+## CLOSE-OUT (evening)
+### RECAP of the day
+1. Fan "Aggie engineered" (idle 62.6 -> ~38 C); 1 Hz temp logger + plot (build peak 50.5 C).
+2. Stage 3 started on the Pi 5: GitHub key "AUDACITY Pi5" + git identity; ~/audacity and
+   ~/osr_ws/src/osr-rover-code cloned (origin = fork, upstream = nasa-jpl); first Jazzy build
+   passes (20 s); launch without hardware runs; 3 fixes (odometry .value, clean Ctrl-C with
+   stop_motors guaranteed + 2nd SIGINT ignored, setup.cfg) on NEW branch audacity/jazzy 6316357,
+   PUSHED.
+3. Bad pins 8/10 on the spare Pi 5 -> OSR netlist read (only pins 8/10 used; R1 4.7K to +5V);
+   measured RXD idles ~2.24 V with or without the Pi -> no over-voltage risk.
+4. Board swap with Stormy chosen; EEPROM on the bench board set to Stormy's; eth0 netplan by
+   name on both robots (+ cloud-init network disabled on AUDACITY).
+### NEXT SESSION (AUDACITY side)
+- After Stormy is verified: good board + its Active Cooler + X1001/EN600 into AUDACITY; boot the
+  SD card, copy SD -> NVMe, boot NVMe; [pi5] uart0-pi5 block + roboclaw_params device
+  /dev/ttyAMA0; then the Pi 5 onto the rover and the first real RoboClaw test (watch for read
+  errors given the 2.24 V idle level; verify stop_motors() on Ctrl-C).
 - Board-bound things found (read-only, both Pis):
   Stormy board serial 8998fe4546fdecc1: EEPROM BOOT_ORDER 0xf416, PCIE_PROBE=1,
     PSU_MAX_CURRENT=5000, BOOT_UART=1; boots /dev/nvme0n1p2. config.txt line 61
