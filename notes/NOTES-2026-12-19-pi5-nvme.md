@@ -55,3 +55,13 @@ fan header is dead).
   `HostKeyAlias 192.168.68.69` (the host key is saved in known_hosts under .69 only; known_hosts
   untouched). `ssh AUDACITY` verified: AUDACITY, 8998fe4546fdecc1, .71 + .54. User updates
   PuTTY + FileZilla. context.txt Network section to update at close (.69 -> .54 / .71).
+- Stormy's wlan0 fallback .96 is a STATIC address on Stormy itself (verified ~11:45): NM
+  connection netplan-wlan0-H0bb1tH0l3, ipv4.method manual 192.168.68.96/22, raised/lowered by
+  /usr/local/bin/wifi-watchdog.sh. That is why it is outside the Deco's .50-.79 reservation
+  range and never appears in the Deco client list. NO reservation needed; it survived the board
+  swap. (Tried first: Deco reservation for 2C-CF-67-1F-50-28 at .76 -> the app insisted on the
+  stale label "AUDACITY" (it remembers names by MAC) -> abandoned.)
+- User test: dongle + Ethernet unplugged -> Stormy fell back to wlan0 .96 (ssh OK, -48 dBm);
+  replugged -> wlxUSB .66 back. Stormy eth0 now 192.168.68.69 (plain DHCP lease since the
+  11:23 reboot; .69 was freed by AUDACITY's old reservation).
+- Deco reservable range = .50-.79 (app rule).
