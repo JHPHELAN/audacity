@@ -33,3 +33,7 @@ fan header is dead).
 - Likely explanation for Stormy (DT fan "disabled" there with the same-size DTB): the Pi 5
   boot firmware enables cooling_fan only when it detects a fan on the header; Stormy's dead
   header -> not detected. Unconfirmed.
+- User didn't see it spin in the 2 s burst -> 60 s hold (10:33:22-10:34:26, pwm1 re-written to
+  255 every 0.5 s so the governor can't take it back): 8127 -> 9398 RPM, 51.0 -> 42.8 C. User
+  confirmed visually "it's running". Handed back to auto (governor at pwm1 125 right after,
+  steps down as it cools).
