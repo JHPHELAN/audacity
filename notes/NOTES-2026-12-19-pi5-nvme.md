@@ -37,3 +37,11 @@ fan header is dead).
   255 every 0.5 s so the governor can't take it back): 8127 -> 9398 RPM, 51.0 -> 42.8 C. User
   confirmed visually "it's running". Handed back to auto (governor at pwm1 125 right after,
   steps down as it cools).
+
+## Deco reservations (step 5)
+- Deco app list (user, ~10:40): AUDACITY .69 2C-CF-67-1F-50-28; HANKREARDEN .70
+  0C-37-96-83-AE-ED; LinuxBox .99 B8-2A-72-99-4F-41; Stingray .66 90-DE-80-10-12-A6 (dongle).
+- CORRECTION to 12-14 notes: Stormy's wlan0 fallback .96 was NEVER a reservation (just a
+  repeating DHCP lease).
+- Asked the user: AUDACITY .69 -> MAC 2C-CF-67-96-AC-B3 (good board wlan0); optional new
+  "Stingray-wlan0" .96 -> 2C-CF-67-1F-50-28. AUDACITY moves .54 -> .69 at its next reboot.
