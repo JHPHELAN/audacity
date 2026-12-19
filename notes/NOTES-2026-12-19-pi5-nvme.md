@@ -65,3 +65,22 @@ fan header is dead).
   replugged -> wlxUSB .66 back. Stormy eth0 now 192.168.68.69 (plain DHCP lease since the
   11:23 reboot; .69 was freed by AUDACITY's old reservation).
 - Deco reservable range = .50-.79 (app rule).
+
+## CLOSE-OUT (~14:30)
+### RECAP
+1. AUDACITY now runs on Stormy's old good Pi 5 board (8998fe4546fdecc1), booting the SD card;
+   EEPROM already NVMe-first (0xf416, PCIE_PROBE=1). NVMe (X1001 + EN600) NOT attached yet --
+   waiting for standoffs (480-pc assortment arriving 12-19).
+2. Its Active Cooler WORKS (unlike Stormy's dead fan header): fan DT "okay" by default, 9400
+   RPM held at full, auto from 50 C. No config.txt change needed.
+3. Addresses: wlan0 .54 + eth0 .71, both Deco-reserved (kept .54, not .69).
+   HankRearden ~/.ssh/config Host AUDACITY -> .54 + HostKeyAlias .69; PuTTY/FileZilla by user.
+4. context.txt updated (board, cooler, EEPROM, network, ssh).
+### NEXT (AUDACITY)
+- Standoffs -> assemble the sandwich (fresh ribbon, latches; X1001 blue LED should light).
+  Boot SD; check lspci/lsblk see nvme0n1.
+- Before cloning: add to the SD's config.txt a [pi5] block with dtoverlay=uart0-pi5 +
+  enable_uart=1 (RoboClaws on pins 8/10 via the ribbon); roboclaw_params.yaml device
+  "/dev/ttyAMA0" (was /dev/serial1). Then copy SD -> NVMe, boot NVMe.
+- Then the Pi 5 onto the rover + first real RoboClaw test (watch the 2.24 V RXD idle; verify
+  stop_motors() on Ctrl-C).

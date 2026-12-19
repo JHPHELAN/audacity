@@ -31,20 +31,26 @@ Base robot: NASA/JPL Open Source Rover v3.1.0 ("classic" OSR)
     joystick config asks for (0.5 / 1.0 m/s): speed scaling is off somewhere (open item).
 
 Compute -- Raspberry Pi 5 since 2026-12-13
-  Raspberry Pi 5 Model B Rev 1.0, 8 GB; SanDisk Extreme 256 GB microSD (NVMe planned: Geekworm
-    X1001 + Ediloca EN600 PRO 256 GB, same as Stormy; then BOOT_ORDER 0xf416 like Stormy).
+  Raspberry Pi 5 Model B Rev 1.0, 8 GB. SINCE 2026-12-19 = Stormy's old GOOD board, serial
+    8998fe4546fdecc1, with its Active Cooler (fan works: auto on at 50 C, steps 60 / 67.5 / 75 C;
+    9400 RPM at full; no config.txt line needed). (The 12-13..12-18 bench board 8f731bd2058f3edb,
+    with dead pins 8/10 + a dead fan header, went to Stormy.) SanDisk Extreme 256 GB microSD;
+    NVMe PARTS IN HAND, NOT YET ATTACHED: Geekworm X1001 + Ediloca EN600 PRO 256 GB (waiting for
+    standoffs), then copy SD -> NVMe.
   Ubuntu 24.04.5 LTS DESKTOP (like Stormy), kernel 6.8.0-1068-raspi (2026-12-13), ROS 2 Jazzy
     from the STABLE ROS apt channel (ros2-apt-source 1.3.0; Stormy is on ros2-testing):
     ros-jazzy-desktop + ros-dev-tools + ros-jazzy-rmw-cyclonedds-cpp; rosdep initialised;
     ~/.bashrc sources /opt/ros/jazzy/setup.bash. No Nav2 / robot_localization yet.
-  Bootloader EEPROM 2025-12-08, BOOT_ORDER=0xf41 (SD, USB, repeat).
+  Bootloader EEPROM 2025-12-08 on the 8998fe board: BOOT_ORDER=0xf416 (NVMe first, then SD,
+    USB), PCIE_PROBE=1, PSU_MAX_CURRENT=5000, BOOT_UART=1 (Stormy's settings; boots the SD while
+    no NVMe is attached).
   sudo without password: /etc/sudoers.d/90-ubuntu-nopasswd (like LinuxBox). ubuntu is in
     dialout (RoboClaw serial) and video (vcgencmd).
   Power on the bench: CanaKit official 27 W USB-C (5 V 5 A) -> EXT5V 5.22 V,
     usb_max_current_enable=1. Rover power (OSR PCB D24V50F5 or a 52Pi PD board) not yet wired.
-  HEAT: no cooler yet -> 73.6 C and soft-temp throttling at first boot (throttled=0xe0000);
-    Active Cooler ordered. Check with vcgencmd measure_temp / get_throttled (sticky bits;
-    a reboot clears them). NEVER read /sys/.../get_throttled (kernel logs a WARNING trace).
+  HEAT: Active Cooler since 2026-12-19 (idle ~47 C). Before it: 73.6 C and soft-temp throttling
+    at first boot (throttled=0xe0000). Check with vcgencmd measure_temp / get_throttled (sticky
+    bits; a reboot clears them). NEVER read /sys/.../get_throttled (kernel logs a WARNING trace).
   Pi 5 LED: green = running, red = off/standby. (Pi 4: solid red = power OK, green = SD activity.)
   ON THE Pi 5 SD CARD since 2026-12-14: GitHub key "AUDACITY Pi5", git identity, ~/audacity
     (this repo), ~/osr_ws/src/osr-rover-code on branch audacity/jazzy (6316357; origin =
@@ -106,15 +112,20 @@ GitHub access from AUDACITY
     SHA256:OJh8SuBdSh/16suMHxe5GtmxmDOvMsaejDhi1nE+X5Y), on GitHub as "AUDACITY Pi5"; same git
     identity. Delete the "AUDACITY Pi4" key on GitHub once the Pi 4 card is retired.
   HankRearden -> AUDACITY: passwordless `ssh AUDACITY` (HankRearden id_ed25519 in the Pi 5's
-    ~/.ssh/authorized_keys; HankRearden ~/.ssh/config Host AUDACITY -> HostName 192.168.68.69).
+    ~/.ssh/authorized_keys; HankRearden ~/.ssh/config Host AUDACITY -> HostName 192.168.68.54
+    + HostKeyAlias 192.168.68.69 (since 12-19: the host key is saved in known_hosts under the
+    old .69). PuTTY + FileZilla sessions updated to .54 by the user.
     Pi 5 host key ED25519 SHA256:N0WQp38Ixz4IfNG0U2DBHF6SPy6UTyr8fYAtVVjCN18.
     GOTCHA: copying a key with `type key.pub | ssh ...` from a conda "(base) PS" PowerShell
     wrote a UTF-8 BOM + CRLF into authorized_keys and sshd ignored it. Check with cat -A; fix
     with sed -i '1s/^\xEF\xBB\xBF//; s/\r$//' ~/.ssh/authorized_keys.
 
 Network
-  Pi 5: wlan0 192.168.68.69 = DHCP RESERVATION in the Deco app (2026-12-13); WiFi H0bb1tH0l3.
-    eth0 192.168.68.60 on the bench cable (not offered for reservation).
+  Pi 5 (board 8998fe, since 2026-12-19): wlan0 2c:cf:67:96:ac:b3 = 192.168.68.54 and eth0
+    2c:cf:67:96:ac:b2 = 192.168.68.71, BOTH Deco DHCP reservations (user chose to keep .54
+    rather than the old .69). WiFi H0bb1tH0l3. Reservations follow the BOARD's MACs; the Deco
+    can only reserve .50-.79 and remembers client NAMES by MAC (a board keeps its old label).
+    (12-13..12-18 on the bench board: wlan0 .69, eth0 .60.)
   The names AUDACITY / AUDACITY.local do NOT resolve from HankRearden -> use the IP (the ssh
     config above does). (Pi 4 was eth0 .94 / wlan0 .95.)
 
