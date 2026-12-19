@@ -45,3 +45,13 @@ fan header is dead).
   repeating DHCP lease).
 - Asked the user: AUDACITY .69 -> MAC 2C-CF-67-96-AC-B3 (good board wlan0); optional new
   "Stingray-wlan0" .96 -> 2C-CF-67-1F-50-28. AUDACITY moves .54 -> .69 at its next reboot.
+- DONE (user): old AUDACITY reservation (..1F-50-28) deleted; new reservations for BOTH of
+  AUDACITY's new MACs: wlan0 2C-CF-67-96-AC-B3 = 192.168.68.54, eth0 2C-CF-67-96-AC-B2 =
+  192.168.68.71 (the app pre-filled the current IPs; user chose to KEEP .54 rather than .69).
+  No reservation for Stormy's wlan0 fallback (..1F-50-28) -> dynamic.
+- After a reboot (11:01) the Deco gave .54 again (fresh 7200 s lease from 192.168.68.1); .69 is
+  unused.
+- HankRearden C:\Users\jhphe\.ssh\config (user OK): Host AUDACITY HostName .69 -> .54, plus
+  `HostKeyAlias 192.168.68.69` (the host key is saved in known_hosts under .69 only; known_hosts
+  untouched). `ssh AUDACITY` verified: AUDACITY, 8998fe4546fdecc1, .71 + .54. User updates
+  PuTTY + FileZilla. context.txt Network section to update at close (.69 -> .54 / .71).
