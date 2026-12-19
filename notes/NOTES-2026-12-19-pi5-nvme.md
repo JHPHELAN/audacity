@@ -15,3 +15,21 @@ fan header is dead).
   open device 'nvme'" + dmesg "1000110000.pcie: link down"; fixed by a fresh ribbon + restack.
   Ubuntu's Pi 5 DTB has the fan DISABLED -> add dtparam=cooling_fan=on to config.txt [pi5]
   (AUDACITY's SD config.txt lacks it too; plan: add with the uart0-pi5 block before cloning).
+
+## Good board booted from the SD (no NVMe attached yet; user waiting for standoffs)
+- serial 8998fe4546fdecc1, kernel 6.8.0-1068-raspi, 47 C idle, throttled 0x0.
+- ADDRESSES MOVED with the board: eth0 2c:cf:67:96:ac:b2 = 192.168.68.71, wlan0
+  2c:cf:67:96:ac:b3 = 192.168.68.54 (NOT .69: the .69 reservation is on the bad board's wlan0
+  ..1f:50:28, now in Stormy). `ssh AUDACITY` (.69) fails -> used
+  ssh -o HostKeyAlias=192.168.68.69 ubuntu@192.168.68.54 (same SD host key, nothing written to
+  known_hosts). Fix later in the Deco app (step 5): .69 -> ..ac:b3.
+- NVMe: not seen (1000110000.pcie link down) -- expected, X1001 not connected yet.
+
+## Fan test (user request, 10:29) -- WORKS
+- Fan DT status already "okay", pwm_fan + pwm_rp1 loaded, cooling_device0 pwm-fan, trips
+  50 / 60 / 67.5 / 75 C. No config.txt line needed on AUDACITY.
+- pwm1 0 -> 255: 7550, 7830 RPM; then the thermal governor (temp touched 50 C) set 75 ->
+  ~2750 RPM; restored pwm1 0 -> 0 RPM at 47.7 C.
+- Likely explanation for Stormy (DT fan "disabled" there with the same-size DTB): the Pi 5
+  boot firmware enables cooling_fan only when it detects a fan on the header; Stormy's dead
+  header -> not detected. Unconfirmed.
