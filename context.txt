@@ -46,8 +46,11 @@ Compute -- Raspberry Pi 5 since 2026-12-13
     no NVMe is attached).
   sudo without password: /etc/sudoers.d/90-ubuntu-nopasswd (like LinuxBox). ubuntu is in
     dialout (RoboClaw serial) and video (vcgencmd).
-  Power on the bench: CanaKit official 27 W USB-C (5 V 5 A) -> EXT5V 5.22 V,
-    usb_max_current_enable=1. Rover power (OSR PCB D24V50F5 or a 52Pi PD board) not yet wired.
+  Power on the bench: CanaKit official 27 W USB-C (5 V 5 A) -> EXT5V 5.19-5.22 V,
+    usb_max_current_enable=1. Rover power NOT YET GOOD ENOUGH: battery/bench -> OSR PCB 5 V
+    regulator -> USB-C gave EXT5V 4.79 V at idle with repeated "Undervoltage detected"
+    (throttled 0x50000) on 2026-12-19 -> needs a 5.1-5.2 V supply (e.g. a 52Pi PD board) before
+    the Pi 5 runs on the rover.
   HEAT: Active Cooler since 2026-12-19 (idle ~47 C). Before it: 73.6 C and soft-temp throttling
     at first boot (throttled=0xe0000). Check with vcgencmd measure_temp / get_throttled (sticky
     bits; a reboot clears them). NEVER read /sys/.../get_throttled (kernel logs a WARNING trace).

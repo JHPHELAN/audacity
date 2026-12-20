@@ -112,3 +112,27 @@ fan header is dead).
   AUDACITY = the OPPOSITE (EN600 ON, X1001 OFF) -> AUDACITY's state is NOT normal.
 - 21:12 (ribbon re-checked, "looks correct"; official PSU on the Pi + OSR PCB bench power on):
   EXT5V 5.188 V, throttled 0x0, 0 undervoltage; still "link down", only mmcblk0.
+- Suggested next check: EN600 fully seated in the X1001 M.2 slot + the X1001-end latch; then
+  swap parts one at a time with Stormy's known-good set (ribbon first).
+- Open question: does the OSR PCB's 5 V also reach the Pi through the 40-pin ribbon? If yes,
+  PCB power + the official USB-C supply = two 5 V sources in parallel (OK briefly on the bench,
+  not as a setup).
+- ~21:20 user: the OSR PCB is very hard to access -> removing the Pi/NVMe sandwich to work on it
+  in isolation (bench, official PSU). Stopped for the day.
+
+## EVENING CLOSE-OUT
+### RECAP (evening)
+1. Sandwich assembled with standoffs (the PCIe ribbon crowds the standoffs on one side).
+2. Undervoltage on the OSR power path (bench 16 V -> OSR PCB regulator -> USB-C): EXT5V 4.79 V
+   idle, 5 "Undervoltage detected" events in 2 min, throttled 0x50000. Official 27 W PSU:
+   5.19 V, 0x0. Do NOT clone SD -> NVMe or run ROS on the OSR path until it is fixed.
+3. NVMe not detected ("link down") after a ribbon re-check; LED pattern is the opposite of
+   Stormy's working one (Stormy: X1001 ON / EN600 OFF; AUDACITY: X1001 OFF / EN600 ON).
+### NEXT (AUDACITY)
+- On the bench, sandwich out of the rover, official PSU only: reseat the EN600 in the M.2 slot,
+  check both ribbon ends; if still "link down", swap ribbon / X1001 / EN600 one at a time with
+  Stormy's known-good set. Goal = X1001 LED on, lsblk shows nvme0n1.
+- Then config.txt [pi5] uart0-pi5 + enable_uart=1 and roboclaw_params /dev/ttyAMA0 on the SD,
+  copy SD -> NVMe, boot NVMe.
+- Power: a 5.1-5.2 V supply to the Pi on the rover (OSR's regulator path sags to 4.79 V);
+  answer whether the 40-pin ribbon carries the OSR 5 V to the Pi.
