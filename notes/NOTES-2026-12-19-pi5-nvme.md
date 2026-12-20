@@ -95,3 +95,11 @@ fan header is dead).
   usb_max_current_enable=1, PSU_MAX_CURRENT=5000.
 - NVMe NOT seen: lsblk only mmcblk0, "1000110000.pcie: link down" at boot (same signature as
   Stormy 12-18 = ribbon contact).
+- User: power path = bench 16 V -> OSR PCB -> its 5 V regulator -> USB-C -> Pi (no USB-PD
+  handshake). EN600 SSD's own blue LED lit, X1001 LED NOT lit.
+- User reseated the ribbon + switched to the OFFICIAL Pi 5 27 W supply (20:55): EXT5V 5.191 V,
+  throttled 0x0, 0 undervoltage messages -> the low-voltage problem is the OSR regulator path
+  (5.0 V nominal, 4.79 V at the Pi). To fix before AUDACITY runs off the rover battery.
+- NVMe STILL not seen: "1000110000.pcie: link down"; lsblk only mmcblk0. (The kernel does probe
+  the connector -- same as on Stormy, where the same Ubuntu config linked up at 5 GT/s once the
+  ribbon was good -- so this is hardware: ribbon / X1001 / EN600.)
