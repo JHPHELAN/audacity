@@ -20,3 +20,9 @@ notes/NOTES-2026-12-20-stormy-board-wont-boot.md. Incremental crash-guard note.
   electrical PCIe link. With everything else identical and Stormy's SSD linking, the
   difference is AUDACITY's SSD itself: seating, a model/controller incompatibility, or DOA.
 - Next: compare the two SSD labels; test AUDACITY's SSD in a USB-NVMe enclosure or a PC.
+
+## VERDICT: AUDACITY's new EN600 is DEFECTIVE (DOA)
+- User: the two SSD labels are IDENTICAL (same model).
+- USB PCIe/NVMe adapter test: Stormy's SSD shows up, AUDACITY's does NOT.
+- -> Not the Pi, X1001, ribbon or "blank": the drive is dead. Return/replace (Amazon/Ediloca).
+  AUDACITY stays on its SD card until a replacement arrives.
