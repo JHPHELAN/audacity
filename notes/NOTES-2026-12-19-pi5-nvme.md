@@ -108,3 +108,7 @@ fan header is dead).
   "X1001 blue LED lit" wording: that light was the EN600's.) AUDACITY: EN600 lit -> power OK,
   PCIe data link not forming -> ribbon seating/orientation most likely. User shutting down to
   re-assess the ribbon (~21:05).
+- CORRECTION (user misread): Stormy's WORKING sandwich = X1001 LED ON, EN600 LED OFF.
+  AUDACITY = the OPPOSITE (EN600 ON, X1001 OFF) -> AUDACITY's state is NOT normal.
+- 21:12 (ribbon re-checked, "looks correct"; official PSU on the Pi + OSR PCB bench power on):
+  EXT5V 5.188 V, throttled 0x0, 0 undervoltage; still "link down", only mmcblk0.
