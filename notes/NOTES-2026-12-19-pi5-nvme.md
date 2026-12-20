@@ -103,3 +103,8 @@ fan header is dead).
 - NVMe STILL not seen: "1000110000.pcie: link down"; lsblk only mmcblk0. (The kernel does probe
   the connector -- same as on Stormy, where the same Ubuntu config linked up at 5 GT/s once the
   ribbon was good -- so this is hardware: ribbon / X1001 / EN600.)
+- Reference (user, Stormy's WORKING sandwich): NO light on the X1001, only the EDILOCA's blue
+  LED. So "X1001 LED off" is NORMAL; the EN600 LED = power reaches the SSD. (Corrects the 12-18
+  "X1001 blue LED lit" wording: that light was the EN600's.) AUDACITY: EN600 lit -> power OK,
+  PCIe data link not forming -> ribbon seating/orientation most likely. User shutting down to
+  re-assess the ribbon (~21:05).
