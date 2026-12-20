@@ -84,3 +84,14 @@ fan header is dead).
   "/dev/ttyAMA0" (was /dev/serial1). Then copy SD -> NVMe, boot NVMe.
 - Then the Pi 5 onto the rover + first real RoboClaw test (watch the 2.24 V RXD idle; verify
   stop_motors() on Ctrl-C).
+
+## Evening (~20:30): AUDACITY sandwich assembled -- 2 problems
+- User: assembled with difficulty; the PCIe ribbon gets in the way of the standoffs on that side.
+  AUDACITY on a bench supply 16 V, 0.45 A, ~7.1 W. eth0 .71, wlan0 .54 (reservations work).
+- Desktop popup "Raspberry Pi PMIC Monitor: Low voltage warning".
+- Read-only check (up 8 min): throttled=0x50000 (under-voltage HAS occurred + throttling HAS
+  occurred; not active at that instant); EXT5V_V 4.788 V at idle; kernel "hwmon3: Undervoltage
+  detected!" 5x from 390 s to 503 s (each ~2-4 s); 3V3 3.33, 1V8 1.80, core 0.805 V; temp 48.8 C.
+  usb_max_current_enable=1, PSU_MAX_CURRENT=5000.
+- NVMe NOT seen: lsblk only mmcblk0, "1000110000.pcie: link down" at boot (same signature as
+  Stormy 12-18 = ribbon contact).
