@@ -26,3 +26,19 @@ notes/NOTES-2026-12-20-stormy-board-wont-boot.md. Incremental crash-guard note.
 - USB PCIe/NVMe adapter test: Stormy's SSD shows up, AUDACITY's does NOT.
 - -> Not the Pi, X1001, ribbon or "blank": the drive is dead. Return/replace (Amazon/Ediloca).
   AUDACITY stays on its SD card until a replacement arrives.
+
+## Board decision + CLOSE-OUT
+- The spare board (...3edb) stopped booting (see the stingray 12-20 note) -> only ONE working
+  Pi 5 -> user: the good board 8998fe goes BACK to Stormy (Stormy fully working on it, 12-20).
+- AUDACITY now has NO working Pi 5. User: SSD being RETURNED for replacement; the 3edb board gets
+  a bare bench test to follow.
+- context.txt updated (user OK): Compute status block (no Pi 5, SSD DOA/returning, 3edb pending
+  test, X1001 good, SD holds everything); EEPROM is per board (set 0xf416 / PCIE_PROBE /
+  PSU 5000 on the next one); HEAT needs a cooler on the next board; ssh .54 now unused (update
+  HostName with the next board; host key lives on the SD); Deco .54/.71 reservations are board
+  8998fe's = Stormy's now -> new reservations for AUDACITY's next board.
+### NEXT (AUDACITY)
+- Bench-test the 3edb board bare (HDMI diagnostic screen, green-LED code, nothing attached).
+- Replacement EN600 -> X1001 -> verify lspci/lsblk -> [pi5] uart0-pi5 + enable_uart=1 and
+  roboclaw_params /dev/ttyAMA0 on the SD -> copy SD -> NVMe.
+- Rover 5 V: a 5.1-5.2 V supply for the Pi (OSR regulator path sagged to 4.79 V).
