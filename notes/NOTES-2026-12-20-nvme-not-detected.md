@@ -38,7 +38,9 @@ notes/NOTES-2026-12-20-stormy-board-wont-boot.md. Incremental crash-guard note.
   HostName with the next board; host key lives on the SD); Deco .54/.71 reservations are board
   8998fe's = Stormy's now -> new reservations for AUDACITY's next board.
 ### NEXT (AUDACITY)
-- Bench-test the 3edb board bare (HDMI diagnostic screen, green-LED code, nothing attached).
+- 3edb board bench test DONE ~19:45: DEAD (red LED only; recovery SD no response) -> buy a NEW
+  Pi 5 (8 GB) + Active Cooler; set its EEPROM 0xf416 / PCIE_PROBE=1 / PSU 5000; new Deco
+  reservations; ssh HostName.
 - Replacement EN600 -> X1001 -> verify lspci/lsblk -> [pi5] uart0-pi5 + enable_uart=1 and
   roboclaw_params /dev/ttyAMA0 on the SD -> copy SD -> NVMe.
 - Rover 5 V: a 5.1-5.2 V supply for the Pi (OSR regulator path sagged to 4.79 V).
