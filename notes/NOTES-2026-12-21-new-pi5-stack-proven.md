@@ -51,7 +51,7 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
 - Power still good: EXT5V 5.09 V, throttled 0x0.
 - Next: full cold power cycle (shutdown, unplug the 52Pi power 30 s); watch the X1001 LED.
 - User: the PREVIOUS shutdown (before the cooler install) HUNG at the "target power off" screen
-  and never reached full power-off. This shutdown (~18:30) completed normally: HDMI blank, green
+  and never reached full power-off. This shutdown (~18:24) completed normally: HDMI blank, green
   LED off. Now unplugged for the cold power cycle.
 
 ## Cold power cycle (unplugged 30 s, booted ~18:26) -- SAME FAILURE
