@@ -27,6 +27,12 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   0xf416 / PCIE_PROBE=1 / PSU_MAX_CURRENT=5000 later (per-board setting).
 - config.txt: no pcie / fan / uart lines yet.
 - VERDICT: stack PROVEN electrically (link, enumeration, 2 GB transfer, power) before the cooler.
-  The same stack WITH an Active Cooler under the X1001 has run on Stormy (board 8998fe) since
-  12-18, so ribbon room is proven. The risk is re-seating the ribbon when un-stacking to fit the
-  cooler (cause of the 12-18 link-down on Stormy) -> re-run the lspci/dmesg check after.
+
+## AUDACITY stack layout (user correction -- NOT like Stormy's)
+- Bottom -> top: 52Pi PD power board, X1001 + EN600, Pi 5 ON TOP.
+- The Pi MUST be the top of the stack, held with SMALL screws (standoffs on top would crowd out
+  the full 40-pin GPIO ribbon cable to the OSR PCB; Stormy has no such ribbon).
+- The short PCIe FFC (Pi -> X1001) forces the SSD to sit BELOW the Pi.
+- The 52Pi's longer USB C-C power cable arcs around the SSD up to the Pi.
+- The OSR PCB ribbon fits with the Active Cooler in place (user). Cooler installed next; then
+  re-check PCIe link/lspci, fan, temp.
