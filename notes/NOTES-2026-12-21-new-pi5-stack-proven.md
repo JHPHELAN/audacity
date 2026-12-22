@@ -50,3 +50,6 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   the spin at boot is normal). Ubuntu found the fan without a config.txt line on this board.
 - Power still good: EXT5V 5.09 V, throttled 0x0.
 - Next: full cold power cycle (shutdown, unplug the 52Pi power 30 s); watch the X1001 LED.
+- User: the PREVIOUS shutdown (before the cooler install) HUNG at the "target power off" screen
+  and never reached full power-off. This shutdown (~18:30) completed normally: HDMI blank, green
+  LED off. Now unplugged for the cold power cycle.
