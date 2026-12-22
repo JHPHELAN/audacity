@@ -162,3 +162,16 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   "Remote Desktop Connection") as needed -- not set up yet.
 - CHROMIUM (user request): sudo snap install chromium -> 159.0.8154.112 rev 3623 (Canonical,
   latest/stable), /snap/bin/chromium (on 24.04 Chromium is snap-only).
+- User: NoMachine won't show the subscription price until you create an account -> "Nuts to
+  that!" -> NoMachine dropped for AUDACITY.
+
+## CLOSE-OUT 2 (~20:20)
+- context.txt (user OK): EEPROM done (bootloader 2025-12-08, 0xf416 / PCIE_PROBE / PSU 5000);
+  Pi 5 SD software (a005955, uart0-pi5, foxglove_bridge, Chromium, Remote Desktop instead of
+  NoMachine); RoboClaw device /dev/ttyAMA0; ssh HostName .73; Deco reservations .72/.73.
+- Pushed: osr-rover-code audacity/jazzy a005955 (from AUDACITY to the JHPHELAN fork); this repo.
+### NEXT (AUDACITY)
+- Return SSD #2 + the X1001. New X1001 + LONGER PCIe ribbon; meter its SSD 3.3 V before SSD #3;
+  then copy SD -> NVMe.
+- First RoboClaw test on /dev/ttyAMA0 once the stack is connected to the OSR PCB (52Pi power on
+  the rover's battery path still to test).

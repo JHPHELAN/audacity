@@ -33,7 +33,7 @@ Base robot: NASA/JPL Open Source Rover v3.1.0 ("classic" OSR)
 Compute -- Raspberry Pi 5 since 2026-12-13 -- *** NO WORKING NVMe (as of 2026-12-21) ***
   BOARD since 2026-12-21: NEW Raspberry Pi 5 Model B Rev 1.1, 8 GB, serial 29b1c83e46869c45, with
     its own Active Cooler (fan automatic from 50 C; no config.txt line needed). Boots the SD.
-    EEPROM still FACTORY (BOOT_ORDER=0xf461 SD first, no PCIE_PROBE / PSU_MAX_CURRENT).
+    EEPROM set 12-21 (0xf416 NVMe first, see Bootloader below).
     AUDACITY's SanDisk Extreme 256 GB microSD holds everything (boots on any Pi 5).
   Other boards: 8998fe4546fdecc1 = Stormy's (was AUDACITY's 12-19..12-20); 8f731bd2058f3edb DEAD
     (12-20: red LED only, no green, no HDMI, recovery SD no response).
@@ -56,8 +56,10 @@ Compute -- Raspberry Pi 5 since 2026-12-13 -- *** NO WORKING NVMe (as of 2026-12
     from the STABLE ROS apt channel (ros2-apt-source 1.3.0; Stormy is on ros2-testing):
     ros-jazzy-desktop + ros-dev-tools + ros-jazzy-rmw-cyclonedds-cpp; rosdep initialised;
     ~/.bashrc sources /opt/ros/jazzy/setup.bash. No Nav2 / robot_localization yet.
-  Bootloader EEPROM is PER BOARD: set board 29b1c8 to BOOT_ORDER=0xf416 (NVMe first,
-    then SD, USB), PCIE_PROBE=1, PSU_MAX_CURRENT=5000 (as on 8998fe; NOT DONE YET).
+  Bootloader EEPROM is PER BOARD: board 29b1c8 DONE 2026-12-21 -- bootloader 2025-12-08
+    (1765222194), BOOT_ORDER=0xf416 (NVMe first, then SD, USB), PCIE_PROBE=1,
+    PSU_MAX_CURRENT=5000, BOOT_UART=1, NET_INSTALL_AT_POWER_ON=1 (set with rpi-eeprom-config
+    --apply; the Pi 5 flashes immediately). With no SSD it falls through to the SD quickly.
   sudo without password: /etc/sudoers.d/90-ubuntu-nopasswd (like LinuxBox). ubuntu is in
     dialout (RoboClaw serial) and video (vcgencmd).
   Power on the bench: CanaKit official 27 W USB-C (5 V 5 A) -> EXT5V 5.19-5.22 V,
@@ -72,9 +74,18 @@ Compute -- Raspberry Pi 5 since 2026-12-13 -- *** NO WORKING NVMe (as of 2026-12
     bits; a reboot clears them). NEVER read /sys/.../get_throttled (kernel logs a WARNING trace).
   Pi 5 LED: green = running, red = off/standby. (Pi 4: solid red = power OK, green = SD activity.)
   ON THE Pi 5 SD CARD since 2026-12-14: GitHub key "AUDACITY Pi5", git identity, ~/audacity
-    (this repo), ~/osr_ws/src/osr-rover-code on branch audacity/jazzy (6316357; origin =
-    JHPHELAN fork, upstream = nasa-jpl), built on Jazzy. NOT YET: NoMachine, config.txt [pi5]
-    UART block for the RoboClaws.
+    (this repo), ~/osr_ws/src/osr-rover-code on branch audacity/jazzy (a005955; origin =
+    JHPHELAN fork, upstream = nasa-jpl), built on Jazzy (symlink-install: config yaml edits need
+    no rebuild). config.txt [pi5] dtoverlay=uart0-pi5 (2026-12-21; backup
+    /boot/firmware/config.txt.bak-20261221).
+    Since 2026-12-21: ros-jazzy-foxglove-bridge 3.6.3 (run: ros2 launch foxglove_bridge
+    foxglove_bridge_launch.xml; HankRearden Foxglove -> ws://192.168.68.73:8765) and the
+    Chromium snap. Remote desktop = Ubuntu's built-in Remote Desktop (RDP, Windows "Remote
+    Desktop Connection"), set up when first needed. NO NoMachine on AUDACITY (user decision
+    12-21): the only Pi 5 download is now NoMachine 10.x Personal Edition, which needs a paid
+    subscription (price shown only after creating an account) or a 14-day trial; the free
+    9.11.7 used on LinuxBox/HankRearden is no longer offered for arm64. Desktop = GNOME on
+    Wayland.
   FALLBACK = the Pi 4's 128 GB SD card (SC128), kept untouched: Raspberry Pi 4 Model B Rev 1.1
     4 GB, Ubuntu 22.04.4, kernel 5.15.0-1061-raspi, ROS 2 Humble, config.txt enable_uart=1 +
     dtoverlay=disable-bt + i2c/spi on, Desktop/SystemConfig.txt (lshw snapshot). Reference
@@ -82,7 +93,9 @@ Compute -- Raspberry Pi 5 since 2026-12-13 -- *** NO WORKING NVMe (as of 2026-12
     (NOT in git; bash history). Pi 4 aliases: c = clear, scram = sudo shutdown -h now.
 
 RoboClaws (packet serial, one bus)
-  device /dev/serial1 (-> ttyAMA0; /dev/serial0 also -> ttyAMA0), 115200 baud,
+  device /dev/ttyAMA0 on the Pi 5 (config.txt [pi5] dtoverlay=uart0-pi5 = header pins 8/10,
+    GPIO 14/15; osr-rover-code a005955, 2026-12-21; NOT yet tested on the RoboClaws). Ubuntu on
+    the Pi 5 has no /dev/serial* names (the Pi 4 used /dev/serial1 -> ttyAMA0). 115200 baud,
     addresses 128, 129, 130, 131, 132. Config:
     osr-rover-code ROS/osr_bringup/config/roboclaw_params.yaml.
   RXD (header pin 10) idles ~2.24 V on the OSR board with or without the Pi (measured
@@ -131,24 +144,22 @@ GitHub access from AUDACITY
     SHA256:OJh8SuBdSh/16suMHxe5GtmxmDOvMsaejDhi1nE+X5Y), on GitHub as "AUDACITY Pi5"; same git
     identity. Delete the "AUDACITY Pi4" key on GitHub once the Pi 4 card is retired.
   HankRearden -> AUDACITY: passwordless `ssh AUDACITY` (HankRearden id_ed25519 in the SD card's
-    ~/.ssh/authorized_keys; HankRearden ~/.ssh/config Host AUDACITY -> HostName 192.168.68.54
-    + HostKeyAlias 192.168.68.69 (the host key is saved in known_hosts under the old .69).
-    PuTTY + FileZilla sessions at .54. NOTE 12-20: .54 belonged to board 8998fe's wlan0, now on
-    Stormy (whose wlan0 is static .96, so .54 sits unused) -> update HostName to board 29b1c8's
-    address (NOT DONE YET). Until then: ssh -o HostKeyAlias=192.168.68.69 ubuntu@192.168.68.72
-    (verified 12-21). The host key lives on the SD card, so it stays valid on any board.
+    ~/.ssh/authorized_keys; HankRearden ~/.ssh/config Host AUDACITY -> HostName 192.168.68.73
+    (board 29b1c8's wlan0, since 2026-12-21) + HostKeyAlias 192.168.68.69 (the host key is saved
+    in known_hosts under the old .69). PuTTY + FileZilla sessions at .73. The host key lives on
+    the SD card, so it stays valid on any board.
     Pi 5 host key ED25519 SHA256:N0WQp38Ixz4IfNG0U2DBHF6SPy6UTyr8fYAtVVjCN18.
     GOTCHA: copying a key with `type key.pub | ssh ...` from a conda "(base) PS" PowerShell
     wrote a UTF-8 BOM + CRLF into authorized_keys and sshd ignored it. Check with cat -A; fix
     with sed -i '1s/^\xEF\xBB\xBF//; s/\r$//' ~/.ssh/authorized_keys.
 
 Network
-  Deco DHCP reservations follow BOARD MACs. Current ones labelled AUDACITY: wlan0
-    2c:cf:67:96:ac:b3 = .54 and eth0 2c:cf:67:96:ac:b2 = .71 -- these are board 8998fe's, which
-    is now STORMY's (Stormy eth0 = .71). AUDACITY's board 29b1c8 (12-21): eth0 88:a2:9e:7b:1a:c8
-    = .72, wlan0 88:a2:9e:7b:1a:c9 = .73, plain DHCP, NOT yet reserved -> reserve these
-    (delete + re-create; the Deco can only reserve .50-.79 and remembers client
-    NAMES by MAC, so a board keeps its old label). WiFi H0bb1tH0l3.
+  Deco DHCP reservations follow BOARD MACs. AUDACITY's board 29b1c8 (reserved 2026-12-21):
+    eth0 88:a2:9e:7b:1a:c8 = 192.168.68.72, wlan0 88:a2:9e:7b:1a:c9 = 192.168.68.73.
+    The Deco list shows 3 "AUDACITY" entries: those two + the old wlan0 2c:cf:67:96:ac:b3 = .54
+    (board 8998fe's, now Stormy's; unused -- Stormy's wlan0 is static .96). The old eth0
+    2c:cf:67:96:ac:b2 = .71 reservation is Stormy's eth0 now. The Deco can only reserve .50-.79
+    and remembers client NAMES by MAC (a board keeps its old label). WiFi H0bb1tH0l3.
     (History: 12-13..12-18 bench board wlan0 .69 / eth0 .60; 12-19..12-20 board 8998fe .54/.71.)
   The names AUDACITY / AUDACITY.local do NOT resolve from HankRearden -> use the IP (the ssh
     config above does). (Pi 4 was eth0 .94 / wlan0 .95.)
