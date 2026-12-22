@@ -134,3 +134,9 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   NET_INSTALL_AT_POWER_ON=1, PCIE_PROBE=1, PSU_MAX_CURRENT=5000 -> flashrom VERIFY SUCCESS (the
   Pi 5 writes the EEPROM immediately), rebooted 19:42. Verified: bootloader 2025-06-13 ->
   2025-12-08 (1765222194, "up to date"), config as above, throttled 0x0, EXT5V 5.09 V, same IPs.
+- DECO (user): reserved board 29b1c8 wlan0 88-A2-9E-7B-1A-C9 = .73 and eth0 88-A2-9E-7B-1A-C8 =
+  .72; the Deco list shows 3 "AUDACITY" entries (old .54 for board 8998fe's wlan0 unused; the
+  .71 reservation serves Stormy's eth0 on board 8998fe).
+- HankRearden C:\Users\jhphe\.ssh\config (user OK) Host AUDACITY: HostName .54 -> .73 (wlan0),
+  HostKeyAlias .69 kept. `ssh AUDACITY` verified (AUDACITY, 29b1c8, via 192.168.68.73).
+  User updated PuTTY + FileZilla to .73.
