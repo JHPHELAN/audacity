@@ -53,3 +53,14 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
 - User: the PREVIOUS shutdown (before the cooler install) HUNG at the "target power off" screen
   and never reached full power-off. This shutdown (~18:30) completed normally: HDMI blank, green
   LED off. Now unplugged for the cold power cycle.
+
+## Cold power cycle (unplugged 30 s, booted ~18:26) -- SAME FAILURE
+- User: X1001 LED ON constantly, Pi green; boot showed a udev-queue timeout, then the desktop.
+- dmesg identical: link up 5.0 GT/s x1, then 128.68 s "Device not ready; aborting
+  initialisation, CSTS=0x0"; no /dev/nvme*. Kernel stage 2 min 10 s again (the udev timeout the
+  user saw = the same ~2 min wait for the SSD). EXT5V 5.07 V, throttled 0x0, 48.3 C.
+- -> NOT a stuck controller (survives a full power-off). The only change since it worked
+  (446 MB/s at 17:50) is the Active Cooler install. Suspect PHYSICAL: the cooler's two spring
+  push-pins come out the UNDERSIDE of the Pi, which (Pi on top) faces the X1001 + SSD below --
+  they may press on / short the SSD or X1001, or pressing them in flexed the stack and unseated
+  the SSD in its M.2 slot.
