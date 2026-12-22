@@ -140,3 +140,12 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
 - HankRearden C:\Users\jhphe\.ssh\config (user OK) Host AUDACITY: HostName .54 -> .73 (wlan0),
   HostKeyAlias .69 kept. `ssh AUDACITY` verified (AUDACITY, 29b1c8, via 192.168.68.73).
   User updated PuTTY + FileZilla to .73.
+- ROBOCLAW SERIAL PREP (user OK): AUDACITY /boot/firmware/config.txt (backup
+  config.txt.bak-20261221) appended "[pi5] / # comment / dtoverlay=uart0-pi5 / [all]" (no
+  enable_uart: Stormy's uart4 works with the overlay alone, and no console is on that port).
+  osr-rover-code audacity/jazzy a005955: roboclaw_params.yaml line 7 device "/dev/serial1" ->
+  "/dev/ttyAMA0" (Ubuntu on the Pi 5 has no /dev/serial* names). Workspace is symlink-install
+  (installed yaml -> src), so no rebuild. ~/audacity on the Pi fast-forwarded to 6d21d34.
+- Rebooted 19:55: /dev/ttyAMA0 (dialout) present = "1f00030000.serial: ttyAMA0 ... PL011 AXI";
+  serial-getty@ttyAMA0 inactive, no process holds it; throttled 0x0. RoboClaw test waits for
+  the OSR PCB hookup. (pinctrl is not installed on AUDACITY.)
