@@ -95,3 +95,14 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   bridge, USB 0bda:9210), MediaLoaded False, Size 0, serial 0000000000000000; Get-Disk lists
   only the laptop's Samsung. -> That Disk 1 is the EMPTY ADAPTER (the bridge chip alone), not the
   SSD. The SSD behind it still does not answer.
+- User: Disk Management Disk 1 shows NO size, just "Unknown" -> confirmed empty adapter; SSD #2 is
+  DEAD (return it like #1).
+- User: SAME X1001 board held both dead SSDs (#1 on 12-19/20, #2 today).
+- ANALYSIS: the common factor across both deaths is AUDACITY's X1001 (+ its PCIe ribbon). Not the
+  Pi (#1 died on board 8998fe, #2 on the new 29b1c8 board), not the 52Pi (#1 never ran on it),
+  not the OSR PCB (#2 never connected), not the EN600 model (Stormy's EN600 has run for days on
+  Stormy's X1001). (Stormy's EN600 sat briefly in this X1001 on 12-20 and survived, so the fault
+  is not instant -- e.g. a power-up/power-off event; #2 died across the hung 18:08 shutdown.)
+- RECOMMENDATION: a different SSD brand is NOT the fix. Retire this X1001 + ribbon; replace them;
+  never put Stormy's SSD in this X1001 again. Meter a new X1001's SSD 3.3 V (no SSD fitted)
+  before risking a third SSD.
