@@ -88,3 +88,10 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   something in AUDACITY's stack that KILLS SSDs: the X1001's 3.3 V supply to the M.2 slot, or
   OSR PCB voltage reaching the Pi through the 40-pin ribbon (open question since 12-19).
   Do NOT fit a 3rd SSD until found.
+- User: AUDACITY's stack has stayed ISOLATED today -- never connected to the OSR PCB or its power.
+  -> OSR backfeed is ruled out for SSD #2.
+- User then saw Disk Management show "Disk 1, Unknown, Not Initialized". Read-only check on
+  HankRearden (PowerShell Win32_DiskDrive): Disk 1 = "ANYOYO EC-6607 USB Device" (Realtek RTL9210
+  bridge, USB 0bda:9210), MediaLoaded False, Size 0, serial 0000000000000000; Get-Disk lists
+  only the laptop's Samsung. -> That Disk 1 is the EMPTY ADAPTER (the bridge chip alone), not the
+  SSD. The SSD behind it still does not answer.
