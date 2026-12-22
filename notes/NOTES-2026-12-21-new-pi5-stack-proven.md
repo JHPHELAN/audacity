@@ -36,3 +36,17 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
 - The 52Pi's longer USB C-C power cable arcs around the SSD up to the Pi.
 - The OSR PCB ribbon fits with the Active Cooler in place (user). Cooler installed next; then
   re-check PCIe link/lspci, fan, temp.
+
+## After the Active Cooler install (~18:20 boot) -- SSD NOT READY
+- User: cooler in, fan ran at boot, boot was SLOW. Same IPs.
+- Boot took 2 min 10 s in the KERNEL (normal is seconds): dmesg 128.68 s
+  "nvme nvme0: Device not ready; aborting initialisation, CSTS=0x0" -> the kernel waited ~2 min
+  for the SSD's controller and gave up. /dev/nvme0n1 does not exist.
+- PCIe itself is CLEAN: "link up, 5.0 GT/s PCIe x1", lspci still lists the MAXIO MAP1202, no
+  correctable/uncorrectable errors. So the ribbon carries data; the SSD's controller just never
+  reported ready (CSTS=0 = never started). Typical causes: SSD power, SSD/M.2 seating, or a stuck
+  controller that a full power-off clears.
+- Fan: OK and automatic -- pwm-fan cooling_device0 0/4, pwm 0 at 47.2 C (fan off below 50 C;
+  the spin at boot is normal). Ubuntu found the fan without a config.txt line on this board.
+- Power still good: EXT5V 5.09 V, throttled 0x0.
+- Next: full cold power cycle (shutdown, unplug the 52Pi power 30 s); watch the X1001 LED.
