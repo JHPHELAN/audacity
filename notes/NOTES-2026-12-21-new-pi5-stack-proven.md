@@ -121,3 +121,8 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
 - Return EN600 #2. Order a new X1001 + ribbon; meter its SSD 3.3 V (no SSD) before fitting SSD #3.
 - Without an SSD, on the SD: EEPROM 0xf416 / PCIE_PROBE=1 / PSU_MAX_CURRENT=5000; Deco
   reservations for 88:a2:9e:7b:1a:c8/c9; HankRearden ~/.ssh/config HostName .54 -> new address.
+- User decision: RETURN BOTH (SSD #2 + the suspect X1001) and get a LONGER PCIe (Pi -> X1001)
+  ribbon -- the stock ones have been VERY tight in AUDACITY's Pi-on-top stack. A ribbon under
+  tension can lose contact intermittently (PCIe reset/power lines) -- a plausible part of why
+  SSDs fail here. Buying note: 16-pin, 0.5 mm pitch FFC; match the ORIGINAL's contact
+  orientation (same-side vs opposite-side contacts at the two ends) -- compare against the old one.
