@@ -158,3 +158,7 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   LinuxBox (9.11.7-3) and HankRearden (9.11.7.0) run is gone for arm64 (404). AUDACITY's desktop
   is GNOME on Wayland (gdm WaylandEnable not set). Free alternative: Ubuntu's built-in GNOME
   Remote Desktop (RDP) + Windows Remote Desktop Connection.
+- USER DECISION: NO NoMachine on AUDACITY; use Ubuntu's built-in Remote Desktop (RDP, Windows
+  "Remote Desktop Connection") as needed -- not set up yet.
+- CHROMIUM (user request): sudo snap install chromium -> 159.0.8154.112 rev 3623 (Canonical,
+  latest/stable), /snap/bin/chromium (on 24.04 Chromium is snap-only).
