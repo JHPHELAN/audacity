@@ -74,3 +74,17 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   its hung shutdown is not visible (the journal stops before the final power-off on every boot).
 - Next: isolate SSD vs Pi side -> the SSD back in the USB-NVMe adapter on HankRearden (Disk
   Management showed it as Disk 1 before the build). Do NOT initialize.
+
+## USB adapter test (~19:00) -- SSD #2 DEAD
+- User: EN600 #2 in the USB-NVMe adapter on HankRearden -> NO Disk 1 (it showed as Disk 1 before
+  the build). -> Replacement EN600 has died too: 2 of 2 EN600s dead in AUDACITY's stack.
+- Pattern: #2 was PROVEN alive (Windows adapter, then 446 MB/s on the Pi at 17:50) and died in
+  AUDACITY's stack between 17:50 and the 18:20 boot (the window holding the hung 18:08 shutdown
+  and the cooler install). #1 (12-19) was never seen working on AUDACITY: it sat in AUDACITY's
+  stack on the OSR power path (bench 16 V -> OSR PCB 5 V regulator, 4.79 V undervoltage) with the
+  40-pin ribbon to the OSR PCB, then failed the adapter test 12-20. Stormy's identical EN600 has
+  run for days on Stormy's X1001.
+- -> The brand/model is not the suspect (Stormy proves the EN600 works on a Pi 5). Suspect
+  something in AUDACITY's stack that KILLS SSDs: the X1001's 3.3 V supply to the M.2 slot, or
+  OSR PCB voltage reaching the Pi through the 40-pin ribbon (open question since 12-19).
+  Do NOT fit a 3rd SSD until found.
