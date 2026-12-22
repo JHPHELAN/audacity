@@ -30,33 +30,44 @@ Base robot: NASA/JPL Open Source Rover v3.1.0 ("classic" OSR)
   Speed: user's video estimate ~1 m/s normal, ~2 m/s turbo (2026-12-13) -- about 2x what the
     joystick config asks for (0.5 / 1.0 m/s): speed scaling is off somewhere (open item).
 
-Compute -- Raspberry Pi 5 since 2026-12-13 -- *** NO WORKING Pi 5 SINCE 2026-12-20 ***
-  STATUS 2026-12-20: the good board 8998fe4546fdecc1 (AUDACITY 12-19..12-20) went BACK to Stormy.
-    The spare board 8f731bd2058f3edb (dead pins 8/10 + dead fan header; stopped booting 12-20)
-    is DEAD (bench test 12-20: red LED only, no green, no HDMI, recovery SD no response) ->
-    AUDACITY NEEDS A NEW Pi 5 (+ Active Cooler).
-    AUDACITY's Ediloca EN600 PRO 256 GB was DOA (not seen on the Pi nor in a USB-NVMe adapter;
-    an identical SSD works) -> BEING RETURNED FOR REPLACEMENT. Geekworm X1001 is good.
+Compute -- Raspberry Pi 5 since 2026-12-13 -- *** NO WORKING NVMe (as of 2026-12-21) ***
+  BOARD since 2026-12-21: NEW Raspberry Pi 5 Model B Rev 1.1, 8 GB, serial 29b1c83e46869c45, with
+    its own Active Cooler (fan automatic from 50 C; no config.txt line needed). Boots the SD.
+    EEPROM still FACTORY (BOOT_ORDER=0xf461 SD first, no PCIE_PROBE / PSU_MAX_CURRENT).
     AUDACITY's SanDisk Extreme 256 GB microSD holds everything (boots on any Pi 5).
-  Raspberry Pi 5 Model B Rev 1.0, 8 GB boards seen so far: 8998fe (Stormy's, Active Cooler,
-    fan auto) and 8f731b...3edb (see above). Plan once a board + SSD are in hand: X1001 + new
-    EN600, boot the SD, copy SD -> NVMe.
+  Other boards: 8998fe4546fdecc1 = Stormy's (was AUDACITY's 12-19..12-20); 8f731bd2058f3edb DEAD
+    (12-20: red LED only, no green, no HDMI, recovery SD no response).
+  NVMe: BOTH Ediloca EN600 PRO 256 GB SSDs died in AUDACITY's stack (#1 12-19/20 never worked;
+    #2 12-21 read 446 MB/s at Gen 2 x1, then died across a hung shutdown / the cooler install).
+    Common factor = AUDACITY's Geekworm X1001 + its PCIe ribbon (Pi, 52Pi, OSR PCB and the EN600
+    model ruled out -- Stormy's EN600 runs). SSD #2 AND that X1001 are being RETURNED; never put
+    Stormy's SSD in it. NEXT: new X1001 + a LONGER PCIe ribbon (stock ones VERY tight here;
+    16-pin 0.5 mm FFC, same contact orientation as the old one); meter the new X1001's SSD
+    3.3 V (no SSD fitted) before SSD #3; then boot the SD, copy SD -> NVMe.
+    Dead-SSD signature: dmesg "link up, 5.0 GT/s PCIe x1" then at ~128 s "nvme nvme0: Device not
+    ready; aborting initialisation, CSTS=0x0" (boot stalls ~2 min, "udev queue" timeout); in the
+    ANYOYO EC-6607 USB adapter (RTL9210) Disk Management shows Disk 1 "Unknown" with NO size = the
+    empty adapter, not the SSD (a live SSD shows ~238 GB "Not Initialized" -- never initialize it).
+  STACK (bottom -> top; NOT like Stormy's): 52Pi PD power board, X1001 + SSD, Pi 5 ON TOP held
+    with SMALL screws (standoffs on top would crowd the 40-pin GPIO ribbon to the OSR PCB). The
+    short PCIe ribbon forces the SSD below the Pi; the 52Pi's USB C-C cable arcs around the SSD.
+    The GPIO ribbon fits with the Active Cooler in place.
   Ubuntu 24.04.5 LTS DESKTOP (like Stormy), kernel 6.8.0-1068-raspi (2026-12-13), ROS 2 Jazzy
     from the STABLE ROS apt channel (ros2-apt-source 1.3.0; Stormy is on ros2-testing):
     ros-jazzy-desktop + ros-dev-tools + ros-jazzy-rmw-cyclonedds-cpp; rosdep initialised;
     ~/.bashrc sources /opt/ros/jazzy/setup.bash. No Nav2 / robot_localization yet.
-  Bootloader EEPROM is PER BOARD: set the next AUDACITY board to BOOT_ORDER=0xf416 (NVMe first,
-    then SD, USB), PCIE_PROBE=1, PSU_MAX_CURRENT=5000 (as on 8998fe; the 3edb board was also set
-    to this on 12-14).
+  Bootloader EEPROM is PER BOARD: set board 29b1c8 to BOOT_ORDER=0xf416 (NVMe first,
+    then SD, USB), PCIE_PROBE=1, PSU_MAX_CURRENT=5000 (as on 8998fe; NOT DONE YET).
   sudo without password: /etc/sudoers.d/90-ubuntu-nopasswd (like LinuxBox). ubuntu is in
     dialout (RoboClaw serial) and video (vcgencmd).
   Power on the bench: CanaKit official 27 W USB-C (5 V 5 A) -> EXT5V 5.19-5.22 V,
     usb_max_current_enable=1. Rover power NOT YET GOOD ENOUGH: battery/bench -> OSR PCB 5 V
     regulator -> USB-C gave EXT5V 4.79 V at idle with repeated "Undervoltage detected"
-    (throttled 0x50000) on 2026-12-19 -> needs a 5.1-5.2 V supply (e.g. a 52Pi PD board) before
-    the Pi 5 runs on the rover.
-  HEAT: needs an Active Cooler on whichever board AUDACITY gets (8998fe's went with it to
-    Stormy). Without one: 73.6 C and soft-temp throttling at first boot (throttled=0xe0000).
+    (throttled 0x50000) on 2026-12-19 -> 52Pi PD power board CHOSEN: on the bench 12-21 (stack
+    isolated from the OSR PCB) EXT5V 5.07-5.09 V, throttled 0x0. Not yet tested on the rover's
+    battery path.
+  HEAT: Active Cooler fitted 2026-12-21: 47-48 C idle (56 C without it). Without any cooler:
+    73.6 C and soft-temp throttling at first boot (throttled=0xe0000).
     Check with vcgencmd measure_temp / get_throttled (sticky
     bits; a reboot clears them). NEVER read /sys/.../get_throttled (kernel logs a WARNING trace).
   Pi 5 LED: green = running, red = off/standby. (Pi 4: solid red = power OK, green = SD activity.)
@@ -123,8 +134,9 @@ GitHub access from AUDACITY
     ~/.ssh/authorized_keys; HankRearden ~/.ssh/config Host AUDACITY -> HostName 192.168.68.54
     + HostKeyAlias 192.168.68.69 (the host key is saved in known_hosts under the old .69).
     PuTTY + FileZilla sessions at .54. NOTE 12-20: .54 belonged to board 8998fe's wlan0, now on
-    Stormy (whose wlan0 is static .96, so .54 sits unused) -> update HostName when AUDACITY gets
-    its next board. The host key lives on the SD card, so it stays valid on any board.
+    Stormy (whose wlan0 is static .96, so .54 sits unused) -> update HostName to board 29b1c8's
+    address (NOT DONE YET). Until then: ssh -o HostKeyAlias=192.168.68.69 ubuntu@192.168.68.72
+    (verified 12-21). The host key lives on the SD card, so it stays valid on any board.
     Pi 5 host key ED25519 SHA256:N0WQp38Ixz4IfNG0U2DBHF6SPy6UTyr8fYAtVVjCN18.
     GOTCHA: copying a key with `type key.pub | ssh ...` from a conda "(base) PS" PowerShell
     wrote a UTF-8 BOM + CRLF into authorized_keys and sshd ignored it. Check with cat -A; fix
@@ -133,8 +145,9 @@ GitHub access from AUDACITY
 Network
   Deco DHCP reservations follow BOARD MACs. Current ones labelled AUDACITY: wlan0
     2c:cf:67:96:ac:b3 = .54 and eth0 2c:cf:67:96:ac:b2 = .71 -- these are board 8998fe's, which
-    is now STORMY's (Stormy eth0 = .71). When AUDACITY gets its next board: reserve that board's
-    wlan0/eth0 MACs (delete + re-create; the Deco can only reserve .50-.79 and remembers client
+    is now STORMY's (Stormy eth0 = .71). AUDACITY's board 29b1c8 (12-21): eth0 88:a2:9e:7b:1a:c8
+    = .72, wlan0 88:a2:9e:7b:1a:c9 = .73, plain DHCP, NOT yet reserved -> reserve these
+    (delete + re-create; the Deco can only reserve .50-.79 and remembers client
     NAMES by MAC, so a board keeps its old label). WiFi H0bb1tH0l3.
     (History: 12-13..12-18 bench board wlan0 .69 / eth0 .60; 12-19..12-20 board 8998fe .54/.71.)
   The names AUDACITY / AUDACITY.local do NOT resolve from HankRearden -> use the IP (the ssh
