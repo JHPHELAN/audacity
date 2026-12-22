@@ -106,3 +106,18 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
 - RECOMMENDATION: a different SSD brand is NOT the fix. Retire this X1001 + ribbon; replace them;
   never put Stormy's SSD in this X1001 again. Meter a new X1001's SSD 3.3 V (no SSD fitted)
   before risking a third SSD.
+
+## CLOSE-OUT (~19:30)
+### RECAP
+1. NEW Pi 5 board 29b1c83e46869c45 (Rev 1.1, 8 GB) is AUDACITY's: boots the SD, Active Cooler
+   fitted and automatic (47-48 C idle vs 56 C without), 52Pi PD power EXT5V 5.07-5.09 V,
+   throttled 0x0. eth0 .72 / wlan0 .73 (plain DHCP). EEPROM still factory.
+2. Stack layout recorded (Pi on top with small screws for the OSR GPIO ribbon; SSD below).
+3. Replacement EN600 (#2) worked (446 MB/s) then died after the hung 18:08 shutdown / cooler
+   install. Both dead SSDs shared one X1001 + ribbon -> retired as suspect.
+4. Dead-SSD signature learned: link up, then ~128 s "Device not ready ... CSTS=0x0" (2-min boot
+   stall, "udev queue" timeout); in the ANYOYO adapter Disk Management shows "Unknown", no size.
+### NEXT (AUDACITY)
+- Return EN600 #2. Order a new X1001 + ribbon; meter its SSD 3.3 V (no SSD) before fitting SSD #3.
+- Without an SSD, on the SD: EEPROM 0xf416 / PCIE_PROBE=1 / PSU_MAX_CURRENT=5000; Deco
+  reservations for 88:a2:9e:7b:1a:c8/c9; HankRearden ~/.ssh/config HostName .54 -> new address.
