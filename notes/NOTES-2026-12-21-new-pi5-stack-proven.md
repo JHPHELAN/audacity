@@ -64,3 +64,13 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   push-pins come out the UNDERSIDE of the Pi, which (Pi on top) faces the X1001 + SSD below --
   they may press on / short the SSD or X1001, or pressing them in flexed the stack and unseated
   the SSD in its M.2 slot.
+
+## Inspect + reseat (booted ~18:46) -- SAME FAILURE (3rd boot in a row)
+- User: cooler anchors do NOT touch the PCIe side; PCIe ribbon reseated; SSD reseated;
+  reassembled. Boot again waited on the udev queue; desktop; no NVMe in lsblk.
+- dmesg identical: link up 5.0 GT/s x1, lspci lists the MAP1202, 128.69 s "Device not ready;
+  aborting initialisation, CSTS=0x0". EXT5V 5.08 V, throttled 0x0.
+- Journals of the earlier boots: the working boot (17:27-18:08) logged nothing bad about nvme;
+  its hung shutdown is not visible (the journal stops before the final power-off on every boot).
+- Next: isolate SSD vs Pi side -> the SSD back in the USB-NVMe adapter on HankRearden (Disk
+  Management showed it as Disk 1 before the build). Do NOT initialize.
