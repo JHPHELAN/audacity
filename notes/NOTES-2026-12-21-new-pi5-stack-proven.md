@@ -149,3 +149,12 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
 - Rebooted 19:55: /dev/ttyAMA0 (dialout) present = "1f00030000.serial: ttyAMA0 ... PL011 AXI";
   serial-getty@ttyAMA0 inactive, no process holds it; throttled 0x0. RoboClaw test waits for
   the OSR PCB hookup. (pinctrl is not installed on AUDACITY.)
+- FOXGLOVE (user request): apt install ros-jazzy-foxglove-bridge 3.6.3 (ROS stable channel) on
+  AUDACITY. Test: ros2 launch foxglove_bridge foxglove_bridge_launch.xml -> "Server listening on
+  port 8765" (0.0.0.0); stopped after 15 s. HankRearden Foxglove app -> ws://192.168.68.73:8765.
+- NOMACHINE (user request) -- NOT installed, needs a decision: the only download now is
+  "NoMachine Personal Edition" 10.3.10 arm64 (Pi 5, Ubuntu 24.04), which must be ACTIVATED with a
+  paid subscription or a 14-day trial before it accepts connections. The free 9.11.7 that
+  LinuxBox (9.11.7-3) and HankRearden (9.11.7.0) run is gone for arm64 (404). AUDACITY's desktop
+  is GNOME on Wayland (gdm WaylandEnable not set). Free alternative: Ubuntu's built-in GNOME
+  Remote Desktop (RDP) + Windows Remote Desktop Connection.
