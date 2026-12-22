@@ -126,3 +126,11 @@ notes/NOTES-2026-12-20-nvme-not-detected.md. Incremental crash-guard note.
   tension can lose contact intermittently (PCIe reset/power lines) -- a plausible part of why
   SSDs fail here. Buying note: 16-pin, 0.5 mm pitch FFC; match the ORIGINAL's contact
   orientation (same-side vs opposite-side contacts at the two ends) -- compare against the old one.
+
+## Evening: SD-card-only work (52Pi + SD, no X1001)
+- 19:38 up: serial 29b1c8, eth0 .72 / wlan0 .73, EXT5V 5.10 V, throttled 0x0, 36.7 C, fast boot
+  (no SSD wait).
+- BOOTLOADER (user OK): sudo rpi-eeprom-config --apply with BOOT_UART=1, BOOT_ORDER=0xf416,
+  NET_INSTALL_AT_POWER_ON=1, PCIE_PROBE=1, PSU_MAX_CURRENT=5000 -> flashrom VERIFY SUCCESS (the
+  Pi 5 writes the EEPROM immediately), rebooted 19:42. Verified: bootloader 2025-06-13 ->
+  2025-12-08 (1765222194, "up to date"), config as above, throttled 0x0, EXT5V 5.09 V, same IPs.
