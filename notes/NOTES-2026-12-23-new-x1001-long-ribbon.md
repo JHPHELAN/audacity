@@ -28,3 +28,7 @@ notes/NOTES-2026-12-21-new-pi5-stack-proven.md. Incremental crash-guard note.
 - M.2 slot 3.3 V pins (70/72/74, the 4-leg row of the short section past the key) are too close
   to probe without shorting -> measure the X1001's 3.3 V regulator output instead (inductor /
   output capacitor; both inductor ends read ~3.3 V DC on a DMM).
+- (M.2 layout, user-confirmed: short section = 5 contacts TOP (odd 67-75, mostly GND) + 4 BOTTOM
+  (even 68-74; 70/72/74 = 3.3 V) -- 3.3 V touches the SSD's UNDERSIDE.)
+- OLD X1001 3.3 V: 3.379 V on BOTH ends of the "1R0" inductor (idle, no SSD) -> within M.2 spec
+  3.3 V +/-5% (3.135-3.465). Steady-state OK; does not rule out a power-up/off transient.
