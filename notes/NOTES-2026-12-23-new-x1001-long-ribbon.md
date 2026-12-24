@@ -13,3 +13,14 @@ notes/NOTES-2026-12-21-new-pi5-stack-proven.md. Incremental crash-guard note.
 - lspci: only the BCM2712 bridge + RP1 (no PCIe device); no /dev/nvme* (as expected).
 - Plan (from 12-21): fit the new X1001 + longer ribbon with NO SSD, meter the M.2 slot's 3.3 V,
   only then fit SSD #3 and copy SD -> NVMe.
+
+## Decision: meter the OLD X1001 first (user, ~evening)
+- User still had the suspect X1001 -> meter it with the LONGER ribbon, NO SSD, then the new one.
+- Caveat: a steady 3.3 V does NOT clear the old board (both SSDs died across a power-up/off
+  event; a DMM can't see a spike). Bad reading = proven; good reading = still don't use it.
+- Stormy shut down for the night (on battery; not needed).
+
+## Old X1001 + longer ribbon, no SSD (up 2 min, read-only)
+- User: X1001 blue LED on.
+- EXT5V 5.092 V, throttled 0x0, 39.5 C. lspci: bridge + RP1 only. dmesg 0.83 s
+  "1000110000.pcie: link down" (expected with no SSD); fast boot.
