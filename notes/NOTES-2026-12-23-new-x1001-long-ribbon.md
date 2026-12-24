@@ -24,3 +24,7 @@ notes/NOTES-2026-12-21-new-pi5-stack-proven.md. Incremental crash-guard note.
 - User: X1001 blue LED on.
 - EXT5V 5.092 V, throttled 0x0, 39.5 C. lspci: bridge + RP1 only. dmesg 0.83 s
   "1000110000.pcie: link down" (expected with no SSD); fast boot.
+- User meter (DMM): Pi 5V = 5 V, Pi 3.3V = 3.3 V, X1001 "5V IN" = 5 V.
+- M.2 slot 3.3 V pins (70/72/74, the 4-leg row of the short section past the key) are too close
+  to probe without shorting -> measure the X1001's 3.3 V regulator output instead (inductor /
+  output capacitor; both inductor ends read ~3.3 V DC on a DMM).
