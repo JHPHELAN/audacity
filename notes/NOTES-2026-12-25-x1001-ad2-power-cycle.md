@@ -46,3 +46,9 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
 - Same trace shape, LESS fuzz across the ~3.25 V portion; no spikes or dips.
 - Capture MAXIMUM = 3.2670 V (old board 3.3426 V; limit 3.465 V). NEW X1001 PASSES.
 - Probe point assumed the same 2 vias as on the old board (not re-confirmed).
+
+## NEW X1001 + EN600 #3 fitted (first power-up, recorded; SSD under load)
+- Record triggered late (trace starts ~3.15 V = fast rise), levels at 3.253 V, clean drop to 0 V
+  at shutdown; no spikes or dips.
+- Capture MAXIMUM = 3.2674 V (same as without the SSD) -> rail clean UNDER LOAD.
+- Next: boot to the desktop, AI checks read-only (lspci / dmesg link / nvme) that SSD #3 is seen.
