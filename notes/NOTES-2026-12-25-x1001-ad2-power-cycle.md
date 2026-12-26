@@ -74,3 +74,10 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
   LABEL=writable / LABEL=system-boot -> PARTUUID=5cb58267-02 / PARTUUID=5cb58267-01. SD files
   untouched (SD = fallback). Unmounted cleanly.
 - Next: reboot (BOOT_ORDER 0xf416 = NVMe first) and verify / = nvme0n1p2.
+
+## BOOTED FROM NVMe (user reboot from the desktop, clean; AI read-only check, up 3 min)
+- / = /dev/nvme0n1p2, /boot/firmware = /dev/nvme0n1p1, /proc/cmdline root=PARTUUID=5cb58267-02
+  (only the NVMe's cmdline.txt says that -> firmware loaded from the NVMe too).
+- 0 nvme error lines, no failed units, EXT5V 5.076 V, throttled 0x0.
+- SD still inserted: the desktop auto-mounted it at /media/ubuntu/{system-boot,writable}
+  (harmless; it is the untouched fallback).
