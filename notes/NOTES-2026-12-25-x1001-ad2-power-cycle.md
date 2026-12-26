@@ -1,0 +1,43 @@
+# NOTES 2026-12-25 — AUDACITY: OLD X1001 3.3 V through a full power cycle (AD2)
+
+Machine: AI session (Claude) on HankRearden. Continues
+notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
+
+## Setup (user)
+- OLD (suspect) X1001 on the longer ribbon, NO SSD.
+- New probe point: 2 vias just outside the 1R0, next to the board's "bottom" edge, both read 3.3 V.
+  AD2 1+ -> one via; 1- + GND -> Pi header GND pins 6 + 14.
+- At the via the 12-24 edge spikes (2.9-3.8 V at the 1R0) are GONE: steady 3.3 V with a tiny
+  +0.1 V blip every ~20 us (~50 kHz). Reading: the 12-24 spikes were mostly probe pickup; the blip
+  is likely the regulator's light-load burst mode (no SSD = no load).
+
+## WaveForms lessons
+- First tries were INVALID: 256 Ki samples at 7.692 MHz = only ~34 ms, and Trigger Auto fires
+  anyway -> a snapshot of the steady rail, NOT the power-on (an early "clean power-on" call was
+  wrong and retracted). Trigger None does not record in Record mode; Normal waits for the edge.
+- Level 1.5 V is not offered; 1 V used. No trigger-position control seen; Record shows from the
+  trigger on (trace starts ~2 V).
+- Zoomed-out view can hide a 1 us spike -> use Measurements, Channel 1 Maximum, Extent = Capture
+  (all samples).
+- "Draw while recording" does not really show the trace live; Mode Shift does (slow, for timing only).
+
+## Single-shot power-on (7.692 MHz, Normal, Rising, 1 V)
+- Starts ~2 V, rises to ~3.3 V (no overshoot), settles 3.245-3.255 V, later 3.245-3.3 V.
+
+## FULL CYCLE (the real test)
+- Record: 200 M samples, 2 MHz (0.5 us), 100 s, Trigger 0%, Normal, Ch1 Edge Either 1 V, Hyst Auto,
+  Offset -2 V, 500 mV/div. Off -> power on -> desktop -> shutdown -> unplug.
+- Trace: starts 2 V, peak 3.35 V, narrow fuzz at 3.3 V, a little wider later, clean drop to 0 V;
+  no excessive spikes or dips.
+- Capture MAXIMUM = 3.3426 V (limit 3.465 V; ~120 mV margin).
+- Timing (Shift mode): 3.3 V drops at the END OF SHUTDOWN (before the monitor's No Signal),
+  well BEFORE the unplug -> the Pi switches the X1001 off itself (probably the PCIe power-enable).
+
+## Verdict
+- Old X1001 3.3 V, no SSD: CLEAN through a full cycle. Nothing here explains the dead SSDs.
+- Implication: a HUNG shutdown never reaches that power-off step, so the SSD stays powered until
+  the plug is pulled = abrupt power loss. SSD #2 died across a hung shutdown -> plausible link, not
+  proven (and #1 never worked at all).
+- Not tested: the rail under SSD load; the old tight ribbon. Old X1001 stays retired anyway.
+- NEXT: NEW X1001 on the longer ribbon, no SSD, same 100 s Record + Capture Maximum; only if clean
+  -> EN600 #3.
