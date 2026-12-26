@@ -52,3 +52,12 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
   at shutdown; no spikes or dips.
 - Capture MAXIMUM = 3.2674 V (same as without the SSD) -> rail clean UNDER LOAD.
 - Next: boot to the desktop, AI checks read-only (lspci / dmesg link / nvme) that SSD #3 is seen.
+
+## EN600 #3 on NEW X1001 = UP (boots at normal speed; AI read-only checks, up 2 min)
+- Board 29b1c83e46869c45. lspci 0000:01:00.0 MAXIO MAP1202 NVMe; dmesg "link up, 5.0 GT/s PCIe x1".
+- /dev/nvme0n1 238.5G "EDILOCA EN600Pro 256GB", no filesystem (blank, as expected).
+- nvme init OK (8 MiB host memory buffer, 4 queues); NO "Device not ready" past 128 s; 0 nvme
+  error/timeout/reset/abort lines.
+- Read test (dd 2 GB, iflag=direct, read-only): 469 MB/s (SSD #2 read 446 MB/s on 12-21).
+- EXT5V 5.089 V, throttled 0x0. nvme-cli not installed (no SMART read).
+- NEXT: copy SD -> NVMe (12-21 plan) -- writes the SSD, needs the user's OK.
