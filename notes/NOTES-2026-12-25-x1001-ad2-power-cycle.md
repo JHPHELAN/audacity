@@ -61,3 +61,16 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
 - Read test (dd 2 GB, iflag=direct, read-only): 469 MB/s (SSD #2 read 446 MB/s on 12-21).
 - EXT5V 5.089 V, throttled 0x0. nvme-cli not installed (no SMART read).
 - NEXT: copy SD -> NVMe (12-21 plan) -- writes the SSD, needs the user's OK.
+
+## SD -> NVMe copy (user OK "write away"; AI over ssh; user packaging the OLD X1001 for return)
+- SD 255.87 GB (p1 512 MiB vfat system-boot, p2 ext4 writable, 14 G used); NVMe 256.06 GB.
+- NVMe: sfdisk dos, disk id 0x5cb58267, p1 512 MiB type c bootable (same start/size as SD),
+  p2 rest (238 G). mkfs.vfat -F 32 -n NVME-BOOT; mkfs.ext4 -L nvme-root. DISTINCT labels on
+  purpose: the SD finds root by LABEL=writable, so duplicate labels could cross-mount on a
+  fallback SD boot.
+- rsync -aAXHx --numeric-ids / -> NVMe root; rsync -rt /boot/firmware -> NVMe boot. 274 s,
+  ~15 GB at ~53 MB/s, no errors.
+- NVMe copies ONLY: cmdline.txt root=LABEL=writable -> root=PARTUUID=5cb58267-02; fstab lines 1-2
+  LABEL=writable / LABEL=system-boot -> PARTUUID=5cb58267-02 / PARTUUID=5cb58267-01. SD files
+  untouched (SD = fallback). Unmounted cleanly.
+- Next: reboot (BOOT_ORDER 0xf416 = NVMe first) and verify / = nvme0n1p2.
