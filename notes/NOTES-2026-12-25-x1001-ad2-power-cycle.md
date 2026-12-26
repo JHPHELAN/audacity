@@ -112,17 +112,38 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
    the ...P7YW+YDSLk ed25519 fingerprint.
 - VERIFIED: PuTTY into AUDACITY accepted the (old) password (user, 12-26).
 
-## Stack INSTALLED IN THE ROVER, on BATTERY power (12-26 afternoon)
-- User: 52Pi now fed from the OSR PCB's battery take-off (own plug); stack mounted in the rover;
-  powered up OK, PuTTY works. Graceful shutdowns before the main switch (user well aware).
+## Stack INSTALLED IN THE ROVER, on BENCH 16 V via the PCB take-off (12-26 afternoon)
+- User: 52Pi now fed from the OSR PCB's battery take-off (own plug); rover on BENCH 16 V power
+  (NOT the battery yet); stack mounted in the rover; powered up OK, PuTTY works. Graceful
+  shutdowns before the main switch (user well aware). Rover high-centered on a step stool.
 - Mounting (user): the OSR PCB hangs upside down from the hinged lid, 5 RoboClaws between the PCB
   and the lid, hiding the Pi's mounting screws. The GPIO ribbon blocks standoffs in the Pi holes
   beside it -> Pi outermost on short screws; then X1001 + SSD (mid-length ribbon); then the 52Pi
   next to the OSR PCB (its long USB-C cable reaches). The X1001 uses only 3 holes -> the 4th
-  standoff stack is shimmed with 1-2 washers (a nut is too thick). Mixed M2.5 and 4-40 hardware.
-  Hard to take apart -- avoid.
+  standoff stack is shimmed with ONE M2.5 nylon washer (slightly thin; a nut is too thick).
+  Mixed M2.5 and 4-40 hardware. Hard to take apart -- avoid.
 - AI read-only, up 38 min: board 29b1c83e46869c45, / = nvme0n1p2, MAXIO NVMe on lspci,
   EXT5V 5.079 V, throttled 0x0, 47.7 C, 0 nvme errors, no undervoltage lines, no failed units,
   /dev/ttyAMA0 present (dialout), eth0 .72 + wlan0 .73.
-  (12-19 via the OSR PCB 5 V regulator: 4.79 V + undervoltage, 0x50000 -> battery-fed 52Pi FIXES it.)
-- NEXT: first RoboClaw test on /dev/ttyAMA0 (AD2 logic analyzer on pins 8/10 if it doesn't answer).
+  (12-19 via the OSR PCB 5 V regulator: 4.79 V + undervoltage, 0x50000 -> the 52Pi on the PCB
+  take-off fixes it on bench 16 V; still to confirm on the real battery.)
+
+## FIRST RoboClaw contact from the Pi 5 (/dev/ttyAMA0, 115200) -- ALL 5 ANSWER (AI, read-only)
+- Driver = the ORIGINAL OSR one (osr-rover-code audacity/jazzy a005955: roboclaw_wrapper.py +
+  bundled roboclaw.py), NOT Mike Wimble's roboclaw_driver (Stormy's: one RoboClaw, diff drive).
+  scripts/roboclawtest.py is read-only but hard-codes /dev/serial0/1 (absent on the Pi 5) -> used
+  an inline python3 with the OSR roboclaw.py instead (reads only; skipped ReadNVM = reloads EEPROM).
+- All 5: firmware "USB Roboclaw 2x7a v4.2.8"; logic 4.9-5.1 V; temp 31.7-33.1 C; currents 0 A;
+  max current 15 A per motor.
+  addr  main V  status      enc modes  vel PID P/I/QPPS (M1 ; M2)             enc M1/M2
+  128   16.3    0x80058000  32/32      3.7121/0.6307/4312 ; 3.7121/0.6736/4312   0 / 0
+  129   15.7    0x40068000  32/96      3.7121/0.6410/4312 ; 3.8178/0.6646/4125   0 / 0
+  130   16.0    0x80058000  64/96      3.7121/0.6393/4500 ; 3.7121/0.6290/4687   0 / 0
+  131   16.0    0x40068000  33/33      corners: pos PID P 8, M1 160..1300, M2 100..1265   680 / 648
+  132   15.9    0x80058000  33/1       corners: pos PID P 8, M1 320..1460, M2 190..1350  1043 / 807
+- Open questions for Motion Studio: (1) status words 0x80058000 / 0x40068000 (Stormy's 4.2.8 shows
+  0x80058000 briefly at power-up) -- read the decoded text; (2) main-battery min/max limits read
+  0.0..0.0 via the library (real, or a library/firmware quirk?); (3) encoder-mode bits differ:
+  132 M2 = 1 (absolute only) while the other corners are 33 (absolute + reverse motor); drives
+  mix 32/64/96 (reverse motor / encoder) -- confirm intended per wiring.
+- NEXT: user calibrates in Motion Studio.
