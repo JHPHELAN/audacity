@@ -30,20 +30,33 @@ Base robot: NASA/JPL Open Source Rover v3.1.0 ("classic" OSR)
   Speed: user's video estimate ~1 m/s normal, ~2 m/s turbo (2026-12-13) -- about 2x what the
     joystick config asks for (0.5 / 1.0 m/s): speed scaling is off somewhere (open item).
 
-Compute -- Raspberry Pi 5 since 2026-12-13 -- *** NO WORKING NVMe (as of 2026-12-21) ***
+Compute -- Raspberry Pi 5 since 2026-12-13 -- BOOTS FROM NVMe (EN600 #3) since 2026-12-26
   BOARD since 2026-12-21: NEW Raspberry Pi 5 Model B Rev 1.1, 8 GB, serial 29b1c83e46869c45, with
-    its own Active Cooler (fan automatic from 50 C; no config.txt line needed). Boots the SD.
+    its own Active Cooler (fan automatic from 50 C; no config.txt line needed). Boots the NVMe.
     EEPROM set 12-21 (0xf416 NVMe first, see Bootloader below).
-    AUDACITY's SanDisk Extreme 256 GB microSD holds everything (boots on any Pi 5).
+    SD card: the SanDisk Extreme 256 GB microSD (the 12-13..12-25 system) is OUT of the Pi since
+    2026-12-26, kept as a BACKUP (labels system-boot / writable, root=LABEL=writable; boots on any
+    Pi 5). It is the 12-25 state -- anything changed since lives only on the NVMe.
   Other boards: 8998fe4546fdecc1 = Stormy's (was AUDACITY's 12-19..12-20); 8f731bd2058f3edb DEAD
     (12-20: red LED only, no green, no HDMI, recovery SD no response).
-  NVMe: BOTH Ediloca EN600 PRO 256 GB SSDs died in AUDACITY's stack (#1 12-19/20 never worked;
-    #2 12-21 read 446 MB/s at Gen 2 x1, then died across a hung shutdown / the cooler install).
-    Common factor = AUDACITY's Geekworm X1001 + its PCIe ribbon (Pi, 52Pi, OSR PCB and the EN600
-    model ruled out -- Stormy's EN600 runs). SSD #2 AND that X1001 are being RETURNED; never put
-    Stormy's SSD in it. NEXT: new X1001 + a LONGER PCIe ribbon (stock ones VERY tight here;
-    16-pin 0.5 mm FFC, same contact orientation as the old one); meter the new X1001's SSD
-    3.3 V (no SSD fitted) before SSD #3; then boot the SD, copy SD -> NVMe.
+  NVMe (since 2026-12-25/26): Ediloca EN600 PRO 256 GB #3 on the REPLACEMENT Geekworm X1001 with
+    a LONGER PCIe ribbon (16-pin 0.5 mm FFC; stock ones VERY tight here). Link Gen 2 x1, read
+    469 MB/s. Disk id 0x5cb58267: p1 512 MiB vfat label NVME-BOOT (PARTUUID 5cb58267-01) =
+    /boot/firmware; p2 ext4 label nvme-root (5cb58267-02) = /. NVMe cmdline.txt root=PARTUUID=
+    5cb58267-02 and fstab by PARTUUID (labels DIFFER from the SD's on purpose: the SD finds root by
+    LABEL=writable, so matching labels could cross-mount). Copied from the SD 12-25 with rsync.
+    X1001 3.3 V (AD2 WaveForms Record 100 s at 2 MHz, off -> on -> desktop -> shutdown -> off, probe
+    on the 3.3 V vias by the 1R0): NEW board max 3.267 V (also with the SSD fitted); OLD board
+    3.343 V (clean too) -- limit 3.465 V. The Pi switches the X1001's 3.3 V off at the END of a
+    shutdown (before the unplug), so a HUNG shutdown = the SSD loses power abruptly at the unplug.
+    If a shutdown hangs, stop and diagnose before pulling the plug.
+    History: SSDs #1 (12-19/20, never worked) and #2 (12-21, died across a hung shutdown) died on
+    the ORIGINAL X1001 + short ribbon; that X1001 and SSD #2 are being RETURNED. Exact cause never
+    proven. Never put Stormy's SSD in the old X1001.
+  cloud-init DISABLED (/etc/cloud/cloud-init.disabled, 2026-12-26). Without it, the first boot
+    with the SD removed made cloud-init think it was a NEW machine (no seed on a boot partition
+    labeled system-boot -> instance iid-datasource-none): new ssh host keys AND `passwd -l ubuntu`
+    (password locked; fixed with passwd -u). Host key now ed25519 SHA256:G9Zfqx...P7YW+YDSLk.
     Dead-SSD signature: dmesg "link up, 5.0 GT/s PCIe x1" then at ~128 s "nvme nvme0: Device not
     ready; aborting initialisation, CSTS=0x0" (boot stalls ~2 min, "udev queue" timeout); in the
     ANYOYO EC-6607 USB adapter (RTL9210) Disk Management shows Disk 1 "Unknown" with NO size = the
@@ -73,7 +86,8 @@ Compute -- Raspberry Pi 5 since 2026-12-13 -- *** NO WORKING NVMe (as of 2026-12
     Check with vcgencmd measure_temp / get_throttled (sticky
     bits; a reboot clears them). NEVER read /sys/.../get_throttled (kernel logs a WARNING trace).
   Pi 5 LED: green = running, red = off/standby. (Pi 4: solid red = power OK, green = SD activity.)
-  ON THE Pi 5 SD CARD since 2026-12-14: GitHub key "AUDACITY Pi5", git identity, ~/audacity
+  ON THE Pi 5 SYSTEM (NVMe since 2026-12-26; the SD backup has the 12-25 copy) since 2026-12-14:
+    GitHub key "AUDACITY Pi5", git identity, ~/audacity
     (this repo), ~/osr_ws/src/osr-rover-code on branch audacity/jazzy (a005955; origin =
     JHPHELAN fork, upstream = nasa-jpl), built on Jazzy (symlink-install: config yaml edits need
     no rebuild). config.txt [pi5] dtoverlay=uart0-pi5 (2026-12-21; backup
@@ -143,12 +157,14 @@ GitHub access from AUDACITY
   Pi 5 (2026-12-14): own key ~/.ssh/id_ed25519 ("ubuntu@AUDACITY", fingerprint
     SHA256:OJh8SuBdSh/16suMHxe5GtmxmDOvMsaejDhi1nE+X5Y), on GitHub as "AUDACITY Pi5"; same git
     identity. Delete the "AUDACITY Pi4" key on GitHub once the Pi 4 card is retired.
-  HankRearden -> AUDACITY: passwordless `ssh AUDACITY` (HankRearden id_ed25519 in the SD card's
+  HankRearden -> AUDACITY: passwordless `ssh AUDACITY` (HankRearden id_ed25519 in the system's
     ~/.ssh/authorized_keys; HankRearden ~/.ssh/config Host AUDACITY -> HostName 192.168.68.73
     (board 29b1c8's wlan0, since 2026-12-21) + HostKeyAlias 192.168.68.69 (the host key is saved
-    in known_hosts under the old .69). PuTTY + FileZilla sessions at .73. The host key lives on
-    the SD card, so it stays valid on any board.
-    Pi 5 host key ED25519 SHA256:N0WQp38Ixz4IfNG0U2DBHF6SPy6UTyr8fYAtVVjCN18.
+    in known_hosts under the old .69, and since 12-26 also under .73). PuTTY + FileZilla sessions
+    at .73 (each keeps its OWN key cache). The host key lives on the boot disk (NVMe), so it stays
+    valid on any board.
+    Pi 5 host key ED25519 SHA256:G9Zfqx/UFzhFTwtkVnF160Do/ksQRvZpmP7YW+YDSLk (since 2026-12-26,
+    cloud-init regenerated it; the SD backup still has the old N0WQp38Ixz4IfNG0U2DBHF6SPy6UTyr8fYAtVVjCN18).
     GOTCHA: copying a key with `type key.pub | ssh ...` from a conda "(base) PS" PowerShell
     wrote a UTF-8 BOM + CRLF into authorized_keys and sshd ignored it. Check with cat -A; fix
     with sed -i '1s/^\xEF\xBB\xBF//; s/\r$//' ~/.ssh/authorized_keys.
