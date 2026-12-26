@@ -110,3 +110,4 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
    works again. (known_hosts.old holds only the state after the first removal.)
    PuTTY keeps its OWN key cache: expect one "host key changed" prompt; accept it only if it shows
    the ...P7YW+YDSLk ed25519 fingerprint.
+- VERIFIED: PuTTY into AUDACITY accepted the (old) password (user, 12-26).
