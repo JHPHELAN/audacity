@@ -41,3 +41,8 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
 - Not tested: the rail under SSD load; the old tight ribbon. Old X1001 stays retired anyway.
 - NEXT: NEW X1001 on the longer ribbon, no SSD, same 100 s Record + Capture Maximum; only if clean
   -> EN600 #3.
+
+## NEW X1001, same full-cycle test (longer ribbon, no SSD, same Record settings)
+- Same trace shape, LESS fuzz across the ~3.25 V portion; no spikes or dips.
+- Capture MAXIMUM = 3.2670 V (old board 3.3426 V; limit 3.465 V). NEW X1001 PASSES.
+- Probe point assumed the same 2 vias as on the old board (not re-confirmed).
