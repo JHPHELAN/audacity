@@ -81,3 +81,32 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
 - 0 nvme error lines, no failed units, EXT5V 5.076 V, throttled 0x0.
 - SD still inserted: the desktop auto-mounted it at /media/ubuntu/{system-boot,writable}
   (harmless; it is the untouched fallback).
+
+## SD REMOVED -> boots NVMe alone, BUT cloud-init treated it as a NEW MACHINE (12-26 ~11:40)
+- User shut down, removed the SD (kept as "AUDACITY SD backup"), booted: / = nvme0n1p2, no
+  /dev/mmcblk0, 0 nvme errors, throttled 0x0. Shutdown/boot were clean.
+- ssh then failed: "REMOTE HOST IDENTIFICATION HAS CHANGED" (known_hosts line 26, alias
+  192.168.68.69). User read the fingerprint on AUDACITY's own terminal: SHA256:G9Zfqx...P7YW+YDSLk,
+  key file dated Dec 26 = MATCHES -> genuine, keys regenerated. (AI then connected with a temp
+  known_hosts holding only that verified key; HankRearden's known_hosts NOT changed yet.)
+- CAUSE: cloud-init found no seed (with the SD gone the boot partition is NVME-BOOT, not
+  system-boot) -> new instance "iid-datasource-none" (old one = "nocloud", 2026-10-15) -> re-ran
+  once-per-instance modules: new ssh host keys, AND users_groups ran `passwd -l ubuntu` (log line
+  2290, journal 11:40:12 "password for 'ubuntu' changed by 'root'") -> ubuntu password LOCKED
+  (shadow "!$y$..."; hash intact underneath). Also rewrote /etc/sudoers.d/90-cloud-init-users.
+  Netplan files untouched (dates 12-13/12-14); eth0 .72, wlan0 .73 up.
+- LESSON: a cloned Ubuntu-raspi root whose boot partition label changes = cloud-init "new
+  machine". Disable cloud-init on a finished machine (touch /etc/cloud/cloud-init.disabled).
+- User's PuTTY password logins were REJECTED = effect of the lock, not its cause (failed logins
+  don't add "!"; Ubuntu has no default lockout).
+
+## FIX (user OK "Go x 3 & commit", 12-26 ~12:09)
+1. AUDACITY: sudo passwd -u ubuntu -> passwd -S "P" (same old password works again).
+2. AUDACITY: sudo touch /etc/cloud/cloud-init.disabled (cloud-init OFF for good; netplan files
+   are plain files and stay).
+3. HankRearden C:\Users\jhphe\.ssh\known_hosts: removed old AUDACITY keys (lines 23 = .73 ed25519,
+   24-26 = 192.168.68.69 ed25519/rsa/ecdsa) and added the verified new ed25519 key
+   (SHA256:G9Zfqx...P7YW+YDSLk) for BOTH 192.168.68.69 and 192.168.68.73. Plain `ssh AUDACITY`
+   works again. (known_hosts.old holds only the state after the first removal.)
+   PuTTY keeps its OWN key cache: expect one "host key changed" prompt; accept it only if it shows
+   the ...P7YW+YDSLk ed25519 fingerprint.
