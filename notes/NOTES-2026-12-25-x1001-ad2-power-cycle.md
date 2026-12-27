@@ -147,3 +147,28 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
   132 M2 = 1 (absolute only) while the other corners are 33 (absolute + reverse motor); drives
   mix 32/64/96 (reverse motor / encoder) -- confirm intended per wiring.
 - NEXT: user calibrates in Motion Studio.
+
+## Motion Studio session (user, 12-26/27) + AI re-read (read-only)
+- 128-131 tested + autotuned (drives: velocity; corners 131: PD), settings written.
+- 132 PROBLEM: M2 (left front corner) encoder moves with the wheel, autotunes OK. M1 (left rear
+  corner) encoder reads ~1043 REGARDLESS of position; its autotune FREEZES Motion Studio.
+  Unplugged encoder reads 4-5. Swapping the two encoder cables -> the fault FOLLOWS the cable/
+  encoder (not the RoboClaw input). User: the ~$70 US Digital MA3 has died before.
+- ALL 5 SILENT on ttyAMA0 for a while (several reads, also with USB unplugged; multi-unit mode
+  confirmed ON for all). They answered again after THREE changes at once: 40-pin ribbon reseated,
+  reboot, and PCB/RoboClaw power (on a SEPARATE supply from the Pi stack for testing)
+  CONSOLIDATED. Cause NOT isolated; most likely the RESEAT (loose/misaligned ribbon breaks TX/RX
+  pins 8/10). (An AI "no common ground" theory was WRONG: the ribbon carries 8 GND pins, so a
+  seated ribbon joins the grounds regardless of supplies.)
+- Re-read after (up 6 min, EXT5V 5.081 V, 0x0), all v4.2.8, main 15.8-16.3 V:
+  addr  status      vel PID P / I / QPPS  (M1 ; M2)            enc M1 / M2
+  128   0x80058000  3.7121/0.6547/4125 ; 4.0513/0.7746/4125      0 / 0
+  129   0x40068000  3.7121/0.6994/3562 ; 4.1809/0.8613/2625      0 / 0
+  130   0xC0048000  3.9306/0.7806/3187 ; 3.8178/0.7247/3375      0 / 0
+  131   0xC0048000  pos PD M1 P 17.56 D 365.2 (160..1300); M2 P 16.36 D 371.5 (100..1265)  748 / 737
+  132   0x00078000  pos M1 P 8 D 0 (320..1460); M2 P 8 D 0 (190..1350) = UNCHANGED      1044 / 710
+- Flags: (1) 132 M1 encoder STUCK at 1043-1044 over 5 s (matches user). (2) 132 shows the OLD
+  P 8 / D 0 on BOTH motors -> the M2 autotune did not reach the RoboClaw's memory (Motion Studio
+  froze on M1?). (3) drive QPPS (no-load top speed) spread 2625..4125: 129 M2 (left back) 2625 =
+  ~36% below 128's 4125 (was 4125 before the retune) -> check for binding / a weak motor.
+  (4) 132 M2 encoder mode still 1 vs 33 on the other corners. (5) main V limits still read 0..0.
