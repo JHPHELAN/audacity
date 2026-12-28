@@ -171,4 +171,57 @@ notes/NOTES-2026-12-24-x1001-ad2-scope.md. Incremental crash-guard note.
   P 8 / D 0 on BOTH motors -> the M2 autotune did not reach the RoboClaw's memory (Motion Studio
   froze on M1?). (3) drive QPPS (no-load top speed) spread 2625..4125: 129 M2 (left back) 2625 =
   ~36% below 128's 4125 (was 4125 before the retune) -> check for binding / a weak motor.
+  CORRECTION: WRONG -- 2625 was a single-run outlier; autotune QPPS scatters ~+/-10% per run, and
+  the 10-run warm averages below put all 6 drives within ~3.5%.
   (4) 132 M2 encoder mode still 1 vs 33 on the other corners. (5) main V limits still read 0..0.
+
+## 132 M1 encoder: shaft DOES turn with the wheel (user) -> coupling ruled out
+- Steady ~1043 while powered (a broken signal wire would read 4-5 like unplugged) -> the US Digital
+  MA3 itself most likely DEAD. REPLACEMENT ORDERED/awaited. Optional proof: meter its signal pin
+  while turning the corner. Do NOT autotune / position-command 132 M1 until replaced.
+
+## FINAL TUNES = 10-run AVERAGES (user; warm-up first), written to each RoboClaw + saved to file
+- Method: warm the motors up, autotune x10 per motor, average, write to device + save a settings
+  file per RoboClaw. Trial data: HankRearden ...\Robotics\Parallax\Stingray\MotionStudioPID.csv
+  (+ .qpw). First 129 x10 (no warm-up): M2 started slow (QPPS 3562-3750) and its I fell
+  0.755 -> 0.665 over the runs = warming/loosening -> warm-up adopted. (A leading space made one
+  cell text, so the sheet's average skipped it; fixed by the user.) AI recomputed every average:
+  all match.
+- Read back over ttyAMA0 (AI, read-only) after the user fixed 2 typos it caught (128 M1 P 3.8855
+  -> 3.7755; 131 M2 D 4,019,067 -> 375.73, which would have made that corner violent):
+  drives, velocity P / I / QPPS:
+    128  M1 3.7755 / 0.65474 / 4331    M2 3.86292 / 0.68599 / 4219
+    129  M1 3.75499 / 0.65961 / 4200   M2 3.74379 / 0.65874 / 4275
+    130  M1 3.78606 / 0.68512 / 4181   M2 3.74379 / 0.67676 / 4256
+  corner 131, position PD (I 0): M1 P 20.080 D 401.855 (160..1300, QPPS 4725);
+    M2 P 16.992 D 375.734 (100..1265, QPPS 4969).
+  132: NOT tuned (old P 8 / D 0 both motors, QPPS 5250) -- waits for the M1 encoder.
+- Speed: slowest drive avg = 130 M1 4181 QPPS; 90% = ~3760 QPPS = ~2.35 m/s (28 ticks x 26.9
+  gear, r 0.075 m) at 16 V bench -> software top speed should stay under the SLOWEST motor's
+  ~90%. This also points at the open "rover ~2x the joystick's speed" item: drive_no_load_rpm 31
+  is the stock-motor value -- revisit the OSR speed config after tuning.
+- QPPS meaning: on the RoboClaw = feed-forward scale (use the warm average or a bit under, never
+  above); the 90% cap belongs in the software max speed.
+
+## BACK BURNER (user): compare AUDACITY's RoboClaw safety settings with Stormy's
+- Max current (all 15 A now = the 2x7A peak), serial timeout, acceleration (OSR config 0.5 / 0.8),
+  main-battery V limits (read 0..0), others set on Stormy. Stormy: articubot_one roboclaw.yaml +
+  roboclaw_driver motor_driver.yaml; AUDACITY: live read over ttyAMA0.
+
+## CLOSE-OUT (2026-12-27, end of the night)
+### RECAP
+1. X1001s: both clean on the AD2 (old max 3.343 V, new 3.267 V; with EN600 #3 3.267 V). Old X1001
+   + SSD #2 going back.
+2. EN600 #3 up on the new X1001 (Gen 2 x1, 469 MB/s); SD copied to NVMe; AUDACITY boots the NVMe
+   alone; SD kept as backup.
+3. cloud-init new-instance (SD removed) -> new host keys + locked password -> fixed (unlock,
+   cloud-init disabled, known_hosts).
+4. Stack in the rover, 52Pi on the OSR PCB's battery take-off (bench 16 V): EXT5V 5.08 V, 0x0.
+5. First Pi 5 <-> RoboClaw contact on /dev/ttyAMA0: all 5 answer. A silent spell ended after a
+   ribbon reseat + reboot + power consolidation.
+6. 128-131 tuned (10-run warm averages) and verified on the devices; 132 waits for an MA3 encoder.
+### NEXT
+- New MA3 for 132 M1 -> tune 132 (both motors) the same way, read back.
+- Back burner: safety settings vs Stormy; OSR speed config (drive_no_load_rpm etc.).
+- First ROS drive test (roboclaw_wrapper) on the step stool, wheels free -- after 132.
+- git pull ~/audacity on the rover (behind GitHub).

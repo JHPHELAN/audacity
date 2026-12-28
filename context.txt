@@ -61,10 +61,14 @@ Compute -- Raspberry Pi 5 since 2026-12-13 -- BOOTS FROM NVMe (EN600 #3) since 2
     ready; aborting initialisation, CSTS=0x0" (boot stalls ~2 min, "udev queue" timeout); in the
     ANYOYO EC-6607 USB adapter (RTL9210) Disk Management shows Disk 1 "Unknown" with NO size = the
     empty adapter, not the SSD (a live SSD shows ~238 GB "Not Initialized" -- never initialize it).
-  STACK (bottom -> top; NOT like Stormy's): 52Pi PD power board, X1001 + SSD, Pi 5 ON TOP held
-    with SMALL screws (standoffs on top would crowd the 40-pin GPIO ribbon to the OSR PCB). The
-    short PCIe ribbon forces the SSD below the Pi; the 52Pi's USB C-C cable arcs around the SSD.
-    The GPIO ribbon fits with the Active Cooler in place.
+  STACK IN THE ROVER (since 2026-12-26; NOT like Stormy's): the OSR PCB hangs UPSIDE DOWN from
+    the hinged lid with the 5 RoboClaws between the PCB and the lid (they hide the Pi's mounting
+    screws). Order from the PCB outward: 52Pi PD power board (next to the PCB; its long USB-C
+    cable reaches), X1001 + SSD (mid-length PCIe ribbon), Pi 5 OUTERMOST on short screws (the
+    40-pin GPIO ribbon blocks standoffs in the Pi holes beside it). The X1001 uses only 3 holes:
+    the 4th standoff stack is shimmed with ONE M2.5 nylon washer. Mixed M2.5 + 4-40 hardware.
+    HARD to take apart -- avoid. The GPIO ribbon fits with the Active Cooler in place.
+    (Bench layout before 12-26: 52Pi bottom, X1001 + SSD, Pi 5 on top.)
   Ubuntu 24.04.5 LTS DESKTOP (like Stormy), kernel 6.8.0-1068-raspi (2026-12-13), ROS 2 Jazzy
     from the STABLE ROS apt channel (ros2-apt-source 1.3.0; Stormy is on ros2-testing):
     ros-jazzy-desktop + ros-dev-tools + ros-jazzy-rmw-cyclonedds-cpp; rosdep initialised;
@@ -76,11 +80,12 @@ Compute -- Raspberry Pi 5 since 2026-12-13 -- BOOTS FROM NVMe (EN600 #3) since 2
   sudo without password: /etc/sudoers.d/90-ubuntu-nopasswd (like LinuxBox). ubuntu is in
     dialout (RoboClaw serial) and video (vcgencmd).
   Power on the bench: CanaKit official 27 W USB-C (5 V 5 A) -> EXT5V 5.19-5.22 V,
-    usb_max_current_enable=1. Rover power NOT YET GOOD ENOUGH: battery/bench -> OSR PCB 5 V
-    regulator -> USB-C gave EXT5V 4.79 V at idle with repeated "Undervoltage detected"
-    (throttled 0x50000) on 2026-12-19 -> 52Pi PD power board CHOSEN: on the bench 12-21 (stack
-    isolated from the OSR PCB) EXT5V 5.07-5.09 V, throttled 0x0. Not yet tested on the rover's
-    battery path.
+    usb_max_current_enable=1. Via the OSR PCB 5 V regulator -> USB-C: EXT5V 4.79 V at idle with
+    repeated "Undervoltage detected" (throttled 0x50000) on 2026-12-19 -> NOT used.
+    ROVER POWER (since 2026-12-26): the 52Pi PD board (12-24 V in) is fed from the OSR PCB's
+    BATTERY TAKE-OFF with the user's own plug -> EXT5V 5.08 V, throttled 0x0 (tested on the BENCH
+    16 V supply into the rover; the 14.8 V Li-ion battery not yet). The main switch cuts the Pi
+    too: ALWAYS shut down from software first.
   HEAT: Active Cooler fitted 2026-12-21: 47-48 C idle (56 C without it). Without any cooler:
     73.6 C and soft-temp throttling at first boot (throttled=0xe0000).
     Check with vcgencmd measure_temp / get_throttled (sticky
@@ -108,10 +113,13 @@ Compute -- Raspberry Pi 5 since 2026-12-13 -- BOOTS FROM NVMe (EN600 #3) since 2
 
 RoboClaws (packet serial, one bus)
   device /dev/ttyAMA0 on the Pi 5 (config.txt [pi5] dtoverlay=uart0-pi5 = header pins 8/10,
-    GPIO 14/15; osr-rover-code a005955, 2026-12-21; NOT yet tested on the RoboClaws). Ubuntu on
+    GPIO 14/15; osr-rover-code a005955, 2026-12-21; PROVEN 2026-12-26: all 5 answer). Ubuntu on
     the Pi 5 has no /dev/serial* names (the Pi 4 used /dev/serial1 -> ttyAMA0). 115200 baud,
-    addresses 128, 129, 130, 131, 132. Config:
-    osr-rover-code ROS/osr_bringup/config/roboclaw_params.yaml.
+    addresses 128, 129, 130, 131, 132, Multi-Unit Mode ON (all). Config:
+    osr-rover-code ROS/osr_bringup/config/roboclaw_params.yaml. All firmware "USB Roboclaw 2x7a
+    v4.2.8". Driver = the ORIGINAL OSR one (roboclaw_wrapper.py + bundled roboclaw.py), NOT
+    Mike Wimble's roboclaw_driver (Stormy's). scripts/roboclawtest.py hard-codes /dev/serial0/1
+    (absent on the Pi 5). If all 5 go silent: reseat the 40-pin ribbon (12-26/27 silent spell).
   RXD (header pin 10) idles ~2.24 V on the OSR board with or without the Pi (measured
     2026-12-14) -- no over-voltage on the Pi's RX pin despite the netlist's R1 4.7K to +5V.
   Mapping:
@@ -124,6 +132,22 @@ RoboClaws (packet serial, one bus)
   drive_acceleration_factor 0.5, corner_acceleration_factor 0.8, velocity_timeout 2.0 s.
   Geometry (ROS/osr_bringup/config/osr_params.yaml): d1 0.184, d2 0.267, d3 0.267,
     d4 0.2556, wheel_radius 0.075 m, drive_no_load_rpm 31.0 (stock value -- suspect, see Speed).
+  TUNES (2026-12-27, Motion Studio, 10-run autotune AVERAGES after a warm-up; written to each
+    RoboClaw + saved to a settings file per RoboClaw; trial data HankRearden
+    ...\Robotics\Parallax\Stingray\MotionStudioPID.csv). Verified over ttyAMA0:
+    drives, velocity P / I / QPPS:
+      128  M1 3.7755 / 0.65474 / 4331    M2 3.86292 / 0.68599 / 4219
+      129  M1 3.75499 / 0.65961 / 4200   M2 3.74379 / 0.65874 / 4275
+      130  M1 3.78606 / 0.68512 / 4181   M2 3.74379 / 0.67676 / 4256
+    corners, position PD (I 0): 131 M1 P 20.080 D 401.855 (160..1300); M2 P 16.992 D 375.734
+      (100..1265). 132 NOT tuned (old P 8 / D 0; M1 320..1460, M2 190..1350).
+    132 M1 (corner left back) MA3 encoder DEAD (stuck ~1043 while its shaft turns; fault follows
+      the encoder/cable) -- replacement awaited. Never autotune/position-command it until fixed.
+    Autotune QPPS scatters ~+/-10% per run (single runs mislead); P comes in steps
+      (3.71208 / 3.81780). Slowest warm drive 4181 QPPS (~2.6 m/s); keep the software top speed
+      at ~90% of it (~3760 QPPS, ~2.35 m/s at 16 V).
+    Still to do: safety settings vs Stormy (max current all 15 A now, serial timeout, accel,
+      main-battery V limits read 0..0).
 
 Software / code (as on the Pi 4 card; to be brought to the Pi 5 in Stage 3)
   ROS 2 workspace: /home/ubuntu/osr_ws, package repo /home/ubuntu/osr_ws/src/osr-rover-code
