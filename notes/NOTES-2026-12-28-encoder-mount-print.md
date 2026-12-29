@@ -50,3 +50,10 @@ Machine: AI session (Claude) on HankRearden. Continues notes/NOTES-2026-12-25-x1
   height are right; a "too thin" strand points first at UNDER-EXTRUSION (partial clog, damp
   filament) or the nozzle sitting too high. NEXT: extrusion test from the printer screen (heat
   220 C, extrude, look at the strand); slower first layer only after that.
+
+## Extrusion test at 220 C (user)
+- No pops, crackles, steam, bubbles or froth; smooth flow, glossy surface -> filament NOT damp.
+- Strand looks thinner than 0.4 mm (eye estimate; a free-hanging strand stretches under its own
+  weight, so not conclusive).
+- User: unloading, purging and reloading the filament. AI: look at the unloaded tip (chewed /
+  ground flats = extruder slipping; a fat blob = heat creep) and check the spool turns freely.
