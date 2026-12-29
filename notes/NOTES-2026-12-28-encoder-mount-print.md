@@ -1,0 +1,35 @@
+# NOTES 2026-12-28 — AUDACITY: corner encoder mounts need reprinting; bad prints on the Bambu A1
+
+Machine: AI session (Claude) on HankRearden. Continues notes/NOTES-2026-12-25-x1001-ad2-power-cycle.md
+(which runs through 12-27). Incremental crash-guard note.
+
+## Status (user)
+- 132 M1 (corner left back) MA3: replacement encoder AND its pinion gear ordered (they are epoxied
+  together). User has no connector small enough to bench-test the old encoder.
+- The 3D-printed encoder holders on BOTH back corner wheels are broken -> reprint.
+- Prints are failing: first layer ragged, later layers coming loose.
+
+## Files
+- HankRearden ...\Robotics\X-Labs\Mars Rover\3D Printing CAD\Encoder mount.STL (2018-09-01) and
+  Encoder mount.3mf (saved 2026-12-28, Bambu Studio 02.08.02.61).
+- Photo: ...\Robotics\X-Labs\Mars Rover\AUDACITY\IMAGES\3D Print Failure.JPG
+
+## Slicer settings READ FROM THE 3MF (Metadata/project_settings.config; no need to copy by hand)
+- Printer Bambu Lab A1, 0.4 mm stainless nozzle; process "0.20mm Standard @BBL A1"; filament
+  "Generic PLA @BBL A1" (flow 0.98, max vol speed 12 mm3/s, PA off); Textured PEI plate.
+- Nozzle 220 C (first layer 220), bed 65 C (first layer 65). First layer 0.2 mm, 0.5 mm wide,
+  50 mm/s, accel 500. Fan off layer 1, then 60-80 %. Walls 2, infill 15 % grid, top 5 / bottom 3.
+- Brim auto (5 mm), supports OFF, prime tower on (single filament, so unused).
+- Verdict: stock Bambu PLA defaults, nothing odd. The settings are not the likely cause.
+
+## Part geometry (STL, read-only analysis)
+- 60.0 x 27.9 x 54.5 mm, 9128 triangles, clean mesh. A C-shaped bracket: two flanges joined by a
+  side wall with the large hole.
+- 3MF orientation = AS IN THE STL: bottom flange on the bed (~907 mm2 first layer), 54.5 mm tall.
+  The TOP flange's underside (z 44.9, ~367 mm2) is then an unsupported overhang with supports OFF
+  -> it would print in mid-air = loose layers / spaghetti.
+- The PHOTO shows a different orientation: the side wall (big hole, chamfered corner) on the bed.
+  That outer face is ONE flat plane of 1866 mm2 (the largest face) = the best orientation; no
+  supports needed.
+- Photo: right part of the first layer looks OK, left part ragged / hairy / lifted = a first-layer
+  ADHESION problem (plate, nozzle height, filament), not the model.
