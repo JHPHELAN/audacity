@@ -86,3 +86,38 @@ Machine: AI session (Claude) on HankRearden. Continues notes/NOTES-2026-12-25-x1
 - NEXT: inspection, no printing -- crumbs under the plate / on the magnetic bed, nozzle tip
   (hot), hotend latch; close-up of the gauzy layer (round separate strands = too high; flat thin
   ribbons = under-extrusion). Cold pull only if those are clean.
+
+## Inspection (user) + close-up photo
+- No crumbs on the bed or the plate.
+- At 220 C the nozzle slowly oozes; the strand thins and drips under its own weight (normal-ish for
+  PLA, not diagnostic).
+- Close-up ...\AUDACITY\IMAGES\3D Print lacy layer.jpg: perimeters OK, but the first-layer infill
+  lines are thin and broken with the plate showing through = UNDER-EXTRUSION (not just nozzle height).
+- Hotend swap FAILED: following the videos, the hotend would NOT lift out at the "easily lifts out"
+  step. Dark residue on the nozzle tip. Something RUBBERY behind the hotend (the silicone sock was
+  removed earlier, so not the sock).
+- Printer = hand-me-down Bambu Lab A1, unknown history.
+- AI theory (unproven): a "blob" -- PLA that LEAKED out around the nozzle/heater block has coated
+  the back of the hotend (warm PLA feels rubbery). That would glue the hotend in place AND send
+  plastic out the leak instead of the nozzle = the under-extruded first layer. Next session: with
+  the printer OFF and cold, light + look behind the hotend; soften (~180-200 C) and pick it away
+  with tweezers / brass brush; check the heater and thermistor wires for damage before taking the
+  heater apart.
+
+## CLOSE-OUT (2026-12-28)
+### RECAP
+1. 132 M1 MA3 + its pinion (epoxied together) on order. Both back-corner 3D-printed encoder holders
+   broken -> reprint needed.
+2. Prints fail on the hand-me-down Bambu A1. Settings read from the 3mf = stock Bambu PLA defaults
+   (no need to copy settings by hand). Best orientation = on its back (big flat side wall down,
+   1866 mm2), as auto-rotate does.
+3. Ruled out: plate dirt / glue (washed, no glue), damp filament (clean purge), extruder / spool
+   (clean tip, free spool), crumbs under the plate. Slower first layer (20/30) + max volumetric
+   6 mm3/s helped layer 1 a little but not enough.
+4. Evidence points at the HOTEND: under-extruded first layer, residue on the tip, rubbery mass
+   behind it, hotend stuck in place.
+### NEXT
+- A1 hotend: inspect / clear the suspected leak blob, then remove the hotend; replace if damaged.
+- Then reprint the encoder mount (keep 20/30 first layer; try max volumetric back up to 8-12).
+- After the new MA3 arrives: fit it, tune 132 (both motors), read back.
+- Optional: test the old MA3 by back-probing its plugged-in connector with a pin.
