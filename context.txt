@@ -26,6 +26,12 @@ Base robot: NASA/JPL Open Source Rover v3.1.0 ("classic" OSR)
   Electronics: NASA control board PCB, 5 RoboClaw 2x7A motor controllers.
   Corner steering motors: ServoCity 45 RPM HD planetary (no relative encoder) + US Digital MA3
     absolute encoders (analog 0-2 V -> 2000 ticks; 16/48 gearing -> gear_ratio 0.3333).
+    Each MA3's pinion is EPOXIED to its shaft -> a replacement = encoder + pinion together.
+    Encoder mounts are 3D printed: HankRearden ...\Robotics\X-Labs\Mars Rover\3D Printing CAD\
+      Encoder mount.STL (+ Encoder mount.3mf, Bambu Studio, settings inside). Print it lying on
+      its BACK (the flat side wall, 1866 mm2, down; Bambu auto-rotate does this), no supports.
+      2026-12-28: BOTH back-corner mounts BROKEN -> reprint. Printer = a hand-me-down Bambu Lab
+      A1 (0.4 mm, textured PEI, generic PLA), history unknown.
   Head (Arduino Uno + LED matrix) OMITTED -- noncontributory.
   Speed: user's video estimate ~1 m/s normal, ~2 m/s turbo (2026-12-13) -- about 2x what the
     joystick config asks for (0.5 / 1.0 m/s): speed scaling is off somewhere (open item).
@@ -142,7 +148,8 @@ RoboClaws (packet serial, one bus)
     corners, position PD (I 0): 131 M1 P 20.080 D 401.855 (160..1300); M2 P 16.992 D 375.734
       (100..1265). 132 NOT tuned (old P 8 / D 0; M1 320..1460, M2 190..1350).
     132 M1 (corner left back) MA3 encoder DEAD (stuck ~1043 while its shaft turns; fault follows
-      the encoder/cable) -- replacement awaited. Never autotune/position-command it until fixed.
+      the encoder/cable) -- replacement MA3 + pinion ordered. Never autotune/position-command it
+      until fixed.
     Autotune QPPS scatters ~+/-10% per run (single runs mislead); P comes in steps
       (3.71208 / 3.81780). Slowest warm drive 4181 QPPS (~2.6 m/s); keep the software top speed
       at ~90% of it (~3760 QPPS, ~2.35 m/s at 16 V).
