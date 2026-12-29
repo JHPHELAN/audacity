@@ -31,5 +31,14 @@ Machine: AI session (Claude) on HankRearden. Continues notes/NOTES-2026-12-25-x1
 - The PHOTO shows a different orientation: the side wall (big hole, chamfered corner) on the bed.
   That outer face is ONE flat plane of 1866 mm2 (the largest face) = the best orientation; no
   supports needed.
+- CORRECTION (user): the part was AUTO-ROTATED onto its back (side wall down, flanges up), as in
+  the photo -- NOT printed as the unsupported C. The overhang worry above does not apply.
+  (On the rover that "back" is actually the top.)
 - Photo: right part of the first layer looks OK, left part ragged / hairy / lifted = a first-layer
   ADHESION problem (plate, nozzle height, filament), not the model.
+
+## Plate prep (user)
+- Plate washed twice with soap + water, towel dried (will redo with paper towel). A glue stick has
+  been applied EVERY print.
+- AI: Bambu's textured PEI needs NO glue for PLA; uneven glue in the texture is a likely cause of a
+  patchy, ragged first layer. NEXT: wash, NO glue, print again and watch the first layer.
