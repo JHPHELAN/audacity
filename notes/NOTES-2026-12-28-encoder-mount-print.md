@@ -42,3 +42,11 @@ Machine: AI session (Claude) on HankRearden. Continues notes/NOTES-2026-12-25-x1
   been applied EVERY print.
 - AI: Bambu's textured PEI needs NO glue for PLA; uneven glue in the texture is a likely cause of a
   patchy, ragged first layer. NEXT: wash, NO glue, print again and watch the first layer.
+
+## Print without glue (clean plate) = FAILED, ran on to a bird's nest (user)
+- User's read: first layer laid down too fast, strand not adhering / drawn too thin.
+- Filament stored in plastic bags with a mesh bag of desiccant beads.
+- AI: 50 mm/s first layer (105 infill) is Bambu's normal A1 speed and works when extrusion and nozzle
+  height are right; a "too thin" strand points first at UNDER-EXTRUSION (partial clog, damp
+  filament) or the nozzle sitting too high. NEXT: extrusion test from the printer screen (heat
+  220 C, extrude, look at the strand); slower first layer only after that.
