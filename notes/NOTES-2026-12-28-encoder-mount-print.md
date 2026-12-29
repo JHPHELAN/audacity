@@ -62,3 +62,14 @@ Machine: AI session (Claude) on HankRearden. Continues notes/NOTES-2026-12-25-x1
 - Unloaded tip clean (no chewing, no blob); spool pulls off easily. Extruder grip + filament path OK.
 - NEXT (tests the user's "too fast" idea, one change only): Bambu Studio Process > Speed,
   Initial layer 50 -> 20 mm/s, Initial layer infill 105 -> 30 mm/s; reslice, print, watch layer 1.
+
+## Slow first layer (20 / 30 mm/s) (user)
+- Filament really is generic PLA.
+- First layer looked promising; fell apart when layer 2 started at full speed -> killed.
+- Bambu Studio shows the 20 / 30 values in RED (likely just "changed from the preset").
+- Other layers: outer wall 200, inner wall 300, small perimeters 50 %, sparse infill 270, internal
+  solid 250, vertical shell 80 %, top surface 200 mm/s.
+- AI: those speeds are already capped by the filament's Max volumetric speed 12 mm3/s (0.2 x 0.45
+  line = ~133 mm/s). Slow ok / fast bad = the hotend can't melt generic PLA that fast (or a
+  partial clog) -> thin, weak lines. NEXT, one change: Max volumetric speed 12 -> 6 mm3/s (caps
+  every layer at ~65-70 mm/s), keep the slow first layer.
