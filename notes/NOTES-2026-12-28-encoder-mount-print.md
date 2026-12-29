@@ -73,3 +73,16 @@ Machine: AI session (Claude) on HankRearden. Continues notes/NOTES-2026-12-25-x1
   line = ~133 mm/s). Slow ok / fast bad = the hotend can't melt generic PLA that fast (or a
   partial clog) -> thin, weak lines. NEXT, one change: Max volumetric speed 12 -> 6 mm3/s (caps
   every layer at ~65-70 mm/s), keep the slow first layer.
+
+## Max volumetric 6 + slow first layer (user)
+- After layer 1-2, ONE small spot (smaller than the small holes) stood higher; ridges piled up there
+  and tripped the extrusion -> killed.
+- First layer is NOT solid: "a gauzy fabric" (lines not fused into each other).
+- Purge strands smooth and round, nothing flattened or irregular -> a hard clog is unlikely.
+- AI: gauzy = lines not squished = nozzle effectively too HIGH or too little plastic. The A1 sets
+  nozzle height itself (nozzle touches the plate); NO Z offset setting exists in the project
+  (checked the 3mf). Things that fool it: plastic on the nozzle tip, the hotend not fully latched,
+  crumbs under the plate (also fits the single high spot).
+- NEXT: inspection, no printing -- crumbs under the plate / on the magnetic bed, nozzle tip
+  (hot), hotend latch; close-up of the gauzy layer (round separate strands = too high; flat thin
+  ribbons = under-extrusion). Cold pull only if those are clean.
