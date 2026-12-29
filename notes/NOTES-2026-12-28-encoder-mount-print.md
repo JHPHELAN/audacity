@@ -57,3 +57,8 @@ Machine: AI session (Claude) on HankRearden. Continues notes/NOTES-2026-12-25-x1
   weight, so not conclusive).
 - User: unloading, purging and reloading the filament. AI: look at the unloaded tip (chewed /
   ground flats = extruder slipping; a fat blob = heat creep) and check the spool turns freely.
+
+## Reload (user)
+- Unloaded tip clean (no chewing, no blob); spool pulls off easily. Extruder grip + filament path OK.
+- NEXT (tests the user's "too fast" idea, one change only): Bambu Studio Process > Speed,
+  Initial layer 50 -> 20 mm/s, Initial layer infill 105 -> 30 mm/s; reslice, print, watch layer 1.
